@@ -30,8 +30,6 @@ Claude Code / Cowork **plugin marketplace**。內含文獻研究、標準寫作�
 | `pxa-diagram` | 方塊圖、流程圖、泳道圖的畫法（依角色上色、連線、圖例、分層；依圖種選工具：時序圖、流程圖、狀態圖用 Mermaid，架構與控制方塊圖用 SVG；附範本與轉檔腳本；草稿） |
 | `pxa-cis` | 識別系統的取值規則：品牌色、圖用的角色色、字型、標誌用法；公開的中性預設值＋私有品牌包 |
 | `pxa-standards` | SP 技術報告標準寫作規範檢查 |
-| `pxa-mentor` | 研究知識庫互動式導師（讀 vault、以體系主人思維精簡答問） |
-| `pxa-latexer` | scribe 定稿 Report.md → LaTeX 紙本歸檔版（.tex，XeLaTeX） |
 
 ### 2. MATLAB / Simulink 檔案建立與資料夾分類
 
@@ -63,8 +61,6 @@ skills/                 ← plugin 安裝時自動探索此目錄下的每個 sk
   ├─ pxa-diagram/
   ├─ pxa-cis/
   ├─ pxa-standards/
-  ├─ pxa-mentor/
-  ├─ pxa-latexer/
   ├─ pxa-modeler/
   ├─ pxa-matlab-style/
   └─ pxa-matlab-project/

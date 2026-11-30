@@ -4,10 +4,10 @@ description: 文獻研究 SOP：將原始文獻（PDF/HTML）經 triage 略讀�
 argument-hint: "[選填：source/ 路徑或指示，如 source/Paper、入庫（temp→source 檢核搬移）、僅盤點、無人值守]"
 ---
 
-# literature — 文獻研究 SOP v3.4（階段一＋階段二）
+# literature — 文獻研究 SOP v3.5（階段一＋階段二）
 
 > 📊 本 skill 套件內附 `pipeline-flowchart.html`——整條 pipeline 的一頁式流程圖。第一次使用或向他人說明時，先開這張圖。
-> 📋 版本變更明細見 `CHANGELOG.md`（v3 逐項對應審查發現；v3.1 工程實踐；v3.2 PDF 分流閘門；v3.3 兩層式 MOC；v3.4 命名規則化＋入庫快速指令）。
+> 📋 版本變更明細見 `CHANGELOG.md`（v3 逐項對應審查發現；v3.1 工程實踐；v3.2 PDF 分流閘門；v3.3 兩層式 MOC；v3.4 命名規則化＋入庫快速指令；v3.5 模型分工）。
 
 把「原始文獻 → 閱讀研究 → 筆記整理與交互對照 → 高品質知識庫 → 工程文件草稿」固化為團隊可複製的流程。核心精神：**每個陳述可追溯到來源頁碼、每個概念只有一個家、每份文獻經過批判評估、衝突不默默擇一、每個階段有驗證關卡（gate）、階段推進須經使用者確認。**
 
@@ -75,6 +75,52 @@ skill 假設專案根目錄具備以下結構（缺少的資料夾在開始前�
 
 每階段開始前用 TaskList 列出工作項；階段結束時以簡潔表格回報成果與 QA 結果。
 
+## 模型分工與 subagent 指派（v3.5 新增）
+
+讀文獻是本流程 token 用量最大的部分。把它交給 subagent，PDF 內容就不會進主流程的 context；略讀與深讀也不需要用主流程的模型。主流程（使用者當下使用的模型）只做需要看全部文獻的判斷與所有確認點。
+
+**各階段的執行者**（`model` 是 Agent 工具的參數值）：
+
+| 階段 | 執行者 | `model` |
+|------|--------|---------|
+| 〇 研究框架確認、各階段的確認點 | 主流程 | 不指派 |
+| 1b 入庫：抽 metadata | subagent，分組 | `haiku` |
+| 2 Pass 1 triage | subagent，分組 | `sonnet` |
+| 3 Pass 2 深讀 → source note | subagent，一份文獻一個 | `sonnet`；triage 定位為 seminal 或公式多的用 `opus` |
+| 4 atomic note、5 MOC 與綜合層 | 主流程 | 不指派 |
+| 6 QA 結構驗證（`check_vault.py`） | 主流程 | 不指派 |
+| 6 QA 內容抽驗、公式全驗 | subagent，不得是撰寫該筆記的同一個 | `opus` |
+| 階段二 開發稿 | 主流程 | 不指派 |
+
+**數量規則**（依待處理文獻數）：
+
+| 待處理文獻數 | 入庫與 Pass 1（分組，每組 2–4 份） | Pass 2（一份一個） |
+|--------------|-----------------------------------|--------------------|
+| 1–4 份 | 1 個 subagent | 等於文獻數 |
+| 5–10 份 | 3 個 subagent，平行 | 等於文獻數，最多同時 5 個 |
+| 超過 10 份 | 每多 3 份加 1 個 | 等於文獻數，最多同時 5 個 |
+
+**指派時的 brief 必須包含**（subagent 看不到本對話，只看得到 brief）：
+
+- `<skill根>` 的完整路徑、vault 路徑、source 路徑，以及要處理的檔案清單。
+- 研究框架：主題、設計情境、RQ 清單（Pass 1 與 Pass 2 都需要）。
+- 該檔在 `obsidian/.pdf-manifest.json` 的分類與讀取路由，並寫明不得改路。
+- 要讀的 skill 章節與模板路徑（Pass 2：本檔「Pass 2」一節與 `templates/source-note.md`）。
+- 回傳格式（見下）。
+
+**回傳格式**：
+
+| 階段 | subagent 寫入的檔案 | 回傳給主流程的內容 |
+|------|--------------------|--------------------|
+| 入庫 | 無 | 每檔一列：年份、第一作者姓氏、完整標題、`subdir` |
+| Pass 1 | 無 | 每份文獻一列 triage 資料（定位、關聯 RQ、建議分群、預估深讀範圍） |
+| Pass 2 | `obsidian/sources/` 的 source note | 檔名、可衍生的原子概念清單、未解問題（看不清的公式、OCR 品質差的頁） |
+| QA 內容抽驗 | 無，不改筆記 | 逐條列出與原文不符之處（筆記位置、原文頁碼、差異）；修正由主流程執行 |
+
+**主流程保留的工作**：合併 subagent 的回傳、分群與排優先序、向使用者提出 triage 表與概念清單、原子筆記的跨文獻對照與衝突裁定、MOC 與綜合層、依 QA 回報修正筆記。subagent 不能向使用者提問，所以所有確認點都在主流程。
+
+Agent 工具不可用時，照舊由主流程做完全部階段，並在收尾回報中說明這次沒有分工。
+
 ---
 
 ## 階段〇：研究框架確認（v3 新增）
@@ -121,7 +167,7 @@ python3 <skill根>/scripts/pdf_probe.py source/ --json obsidian/.pdf-manifest.js
 
 使用者把新下載的文獻丟在暫存資料夾（`temp/`、`downloads/` 或其指定路徑）後，只要說「**入庫**」（或 ingest／收進 source），即執行以下固定程序，**不需使用者逐檔交代**：
 
-1. **抽 metadata**：掃 temp 內全部文獻檔，逐檔讀首頁（依 pdf_probe 路由）抽出 `年份／第一作者姓氏／完整標題`，判定 `subdir`（Paper/Textbooks/Thesis/…），寫成 manifest JSON（放暫存區，不落專案根）。
+1. **抽 metadata**：掃 temp 內全部文獻檔，逐檔讀首頁（依 pdf_probe 路由）抽出 `年份／第一作者姓氏／完整標題`，判定 `subdir`（Paper/Textbooks/Thesis/…），寫成 manifest JSON（放暫存區，不落專案根）。5 份以上時依「模型分工與 subagent 指派」分組交 `haiku` subagent 抽取，manifest 由主流程合併。
 2. **檢核**：`python3 <skill根>/scripts/ingest.py check --manifest <m.json> --source source/ --vault obsidian/sources` ——與 source/ 既有檔名＋vault source notes 去重比對，逐檔判 `NEW／DUP-FILE／DUP-VAULT／SIMILAR`。
 3. **差異回報（i-have-adhd 模式）**：若已安裝 `i-have-adhd:i-have-adhd` skill 則以其模式回報；未安裝則比照其精神——**結論先行、一眼掃完**：第一行「N 筆全新可入庫、M 筆重複、K 筆待你裁定」，然後一張表（檔名｜判定｜與既有的差異一句話——新資料彌補了什麼、或與舊資料重疊在哪），每檔不超過一行，不寫長篇分析。
 4. **使用者裁定**後：`ingest.py move`——**僅 NEW 者**搬入 `source/<subdir>/` 並改名 **`年份 作者 完整標題.ext`**（腳本自動清洗 Windows 非法字元）；DUP／SIMILAR 一律留在 temp 交使用者處理，**腳本不會覆蓋或刪除任何既有檔**。
@@ -142,9 +188,13 @@ python3 <skill根>/scripts/pdf_probe.py source/ --json obsidian/.pdf-manifest.js
 
 triage 表交使用者確認後才進 Pass 2。**深讀順序依 triage**，不依檔名排序——先讀奠基文獻，後讀延伸文獻，交互對照才有基準。
 
+**分工（v3.5）**：略讀依「模型分工與 subagent 指派」分組交 `sonnet` subagent，每份文獻回傳一列。分群、優先序與 triage 表由主流程合併，因為這兩欄要看過全部文獻才能決定。
+
 ### 3. Pass 2 — 逐篇深讀 → source note（文獻筆記）
 
 每份文獻一則，存於 `sources/`，用 `templates/source-note.md` 模板。**讀取路徑一律依 `pdf_probe` manifest 的分類**：`text` 走文字層擷取（pdftotext／pdfplumber）；`scanned` 先交 `pdf` skill OCR 得文字層再擷取；`hybrid` 文字頁走文字層、`image_pages` 交 OCR 併入——不因當下方便而改走整份影像渲染。`large` 檔（>200 頁，含 paper/thesis/report）依 triage 表鎖定章節精讀，並在筆記中註明涵蓋範圍。
+
+**分工（v3.5）**：一份文獻交一個 subagent，最多同時 5 個；預設 `sonnet`，triage 定位為 seminal 或公式多的文獻用 `opus`。subagent 直接把 source note 寫進 `sources/`，只回傳檔名、可衍生的原子概念與未解問題。brief 與回傳格式見「模型分工與 subagent 指派」。
 
 **命名（v3.4 規則化）**：source note 檔名＝**`年份 作者.md`**（第一作者姓氏，如 `1971 MacNeal.md`）；同年同作者多篇時加 a/b 消歧（`1995a Giles.md`）。網路資源與講義可用 `來源 - 短標題.md`。**既有 vault 的舊命名（含短標題）沿用不改名**——改名會斷 wikilink，新舊並存無妨。frontmatter `title` 必填完整標題，故短檔名不損可追溯性。對應的**原始檔**於 `source/` 內命名＝**`年份 作者 完整標題.pdf`**（入庫程序自動產生，見下節），`source_file` 指向之。
 
@@ -232,6 +282,8 @@ triage 表交使用者確認後才進 Pass 2。**深讀順序依 triage**，不�
 2. **公式全驗（原子筆記）**：凡含「數學形式」的原子筆記，升 `stable` 前其**全部**公式須逐條對照原文頁面渲染影像核對——公式是二次轉寫＋跨文獻整合的高風險區，不適用抽驗率。
 3. **完整性抽驗**：對抽中的 source notes，以其「涵蓋自評」為基準對照原文，檢查有無「該萃取而未萃取、也未記錄不萃取原因」的重大遺漏（recall 檢查）。
 
+**分工（v3.5）**：三軌抽驗交 `opus` subagent，且不得是撰寫該筆記的同一個 subagent。它只回報與原文不符之處，不改筆記；修正由主流程執行。
+
 發現錯誤即修正，並考慮同型錯誤是否散布在其他筆記（公式轉寫錯誤通常會複製到引用它的原子筆記）。
 
 **status 升級（v3 與 frontmatter `verified` 綁定）**：
@@ -285,7 +337,7 @@ vault 建成後補入新文獻時（含 scout 取檔回流）：
 
 **無人值守**（使用者明示不在線、或排程執行）：各確認點不停等，改為「合理假設＋記錄」——所有本應請使用者裁定之處（RQ、概念清單、粒度、衝突裁定）記錄於 MOC「研究框架」與「待釐清」節，統一標注「未經使用者確認」，收尾時彙整成一張「待裁定清單」表格供使用者回線後批次裁定。衝突一律記「未裁定」，不代替使用者做研究判斷。
 
-**大批量**（待處理 >10 篇）：Pass 1 triage 照常單流程完成；Pass 2 深讀可分群平行處理（各群獨立建 source notes），但**原子筆記整合、MOC/綜合層、QA gate 必須由單一主流程統一執行**——交互對照與衝突偵測不可分散進行。
+**大批量**（待處理 >10 篇）：入庫、Pass 1 與 Pass 2 的 subagent 數量與模型依「模型分工與 subagent 指派」。**原子筆記整合、MOC/綜合層必須由單一主流程統一執行**——交互對照與衝突偵測不可分散進行；QA 的內容抽驗可交 subagent，但結果的判讀與修正仍在主流程。
 
 ## 品質原則（貫穿全程）
 

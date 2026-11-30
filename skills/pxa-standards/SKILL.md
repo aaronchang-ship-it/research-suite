@@ -8,13 +8,13 @@ argument-hint: "[選填：規則查詢，如 STRN 格式、L2 判定、[C-n] 要
 
 > 📊 本 skill 套件內附 `pipeline-flowchart.html`——規則體系一頁式架構圖。第一次使用或向他人說明時，先開這張圖。
 
-本 skill 為 PXA 標準體系的**規則單一真實來源（SSoT）與發佈載體**：`references/` 內的 STD 文件即正本（controlled documents，含版本紀錄，標準核准權責）。下游 skill（literature、scribe、latexer）撰寫時**隨用隨讀本 skill 的 references/，不憑記憶**。
+本 skill 為 PXA 標準體系的**規則單一真實來源（SSoT）與發佈載體**：`references/` 內的 STD 文件即正本（controlled documents，含版本紀錄，標準核准權責）。下游 skill（literature、scribe）撰寫時**隨用隨讀本 skill 的 references/，不憑記憶**。
 
 ## 文件地圖（何時讀哪份）
 
 | 文件 | 定位 | 何時讀 |
 |------|------|--------|
-| `references/PXA-STD-SP-001.md` v4.0 | **治理**——兩個類別（SP 標準／TR 技術報告）、STRN、審查/DAA、證據品質（L＋★＋證據鏈）、數值規範、取捨研究、修訂紀律 | 遇治理疑義時查對應章節 |
+| `references/PXA-STD-SP-001.md` v4.1 | **治理**——兩個類別（SP 標準／TR 技術報告）、STRN、審查/DAA、證據品質（L＋★＋證據鏈）、數值規範、取捨研究、修訂紀律 | 遇治理疑義時查對應章節 |
 | `references/PXA-STD-SP-002.md` v3.0 | **結構與格式**——TP 骨架（所有技術報告共用）、報告性質與裁剪表（§3.1）、語言與格式規則、表格 Schema、附錄結構、前頁模板（§7.2）、[S]/[H] 檢核清單（§8） | 立案時全讀 §3；各章動筆前重讀該節；寫前頁時 §7 |
 | `references/writing-examples.md` v1.1 | 範例——段落模式（N/F/T）、句型資料庫（含 §5 繁中正式句型，實件錨定）、黃金範例、SP 範例（few-shot 參考，**非合規條件**） | 各章動筆前讀對應範例（範例沿用舊制 Part 名稱，對照見該檔檔頭） |
 | `scripts/check_sp.py` | 合規 gate——[S] 規則確定性檢查（條文對照 SP-002 §8.1） | 交付前必跑 |
@@ -61,7 +61,7 @@ python <skill根>/scripts/check_sp.py <Report.md>
 | 6 | NASA 正式出版品（TM/TP/CR）一律 L2 | SP-001 §5.1 |
 | 7 | 規則體系 skill 化：STD 正本遷入本 skill；CLU-SP-001–004 退役歸檔 | SP-001 §1.6 |
 | 8 | 二文件重構：SP-001 v3.0 純治理／SP-002 v2.0 結構與格式（併 SP-003）；E1–E4 與功能標籤廢除；[S]/[H] 標註 | SP-001 §1.6＋版本紀錄 |
-| 9 | 正式交付格式定為 docx（scribe 確定性轉換管線）；MD 仍為 SSoT（latexer 後於 2026-08 以「紙本歸檔 .tex」定位恢復，plugin 1.6.0） | SP-001 §2.4（原 §2.6） |
+| 9 | 正式交付格式定為 docx（scribe 確定性轉換管線）；MD 仍為 SSoT（latexer 後於 2026-08 以「紙本歸檔 .tex」定位恢復，plugin 1.6.0；2026-11 移除，plugin 1.20.0） | SP-001 §2.4（原 §2.6） |
 | 10 | SP（研究）內文架構改依 NASA-TP 骨架（Abstract/Nomenclature/五段式 Introduction/技術主體/Conclusions/References/Appendix）；Part 1–6 僅強制於 TM/TP；前頁/語言/[C-n]/審查/STRN 照舊 | SP-002 §3.0＋§8.1（v2.1） |
 | 11 | 正式化書寫規範：繁中優先、專有名詞首現「中文（English, 縮寫）」、標題雙語、補充說明正式敘述句化（禁括號夾註/口語附記）；check_sp TP 必要節偵測放寬為容許雙語標題 | SP-002 §4.1＋§8.1（v2.2） |
 
@@ -75,7 +75,7 @@ python <skill根>/scripts/check_sp.py <Report.md>
 
 | 文件 | 版本 | 日期 |
 |------|:----:|------|
-| PXA-STD-SP-001 | v4.0 | 2026-11-18 |
+| PXA-STD-SP-001 | v4.1 | 2026-11-30 |
 | PXA-STD-SP-002 | v3.0 | 2026-11-18 |
 | writing-examples.md | v1.1 | 2026-08-19 |
 

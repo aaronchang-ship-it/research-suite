@@ -1,5 +1,24 @@
 # literature skill — CHANGELOG
 
+## v3.5（2026-11-30，plugin 1.20.0）
+
+起因：讀文獻是 token 用量最大的部分，卻全部由主流程的模型執行，PDF 內容也全部進主流程的 context。本版規定各階段的執行者與模型，由主流程以 Agent 工具的 `model` 參數指派 subagent。
+
+| # | 變更 | 落點 |
+|---|------|------|
+| 1 | 新增「模型分工與 subagent 指派」一節：階段 × 執行者 × 模型表、數量規則（5–10 份用 3 個 subagent）、brief 必含項目、回傳格式、主流程保留的工作 | SKILL.md（總流程之後） |
+| 2 | 入庫抽 metadata 交 `haiku`；Pass 1 略讀交 `sonnet`，分群與優先序由主流程合併 | SKILL.md §階段一-1b、-2 |
+| 3 | Pass 2 一份文獻一個 subagent，預設 `sonnet`，seminal 或公式多的用 `opus` | SKILL.md §階段一-3 |
+| 4 | QA 內容抽驗交 `opus`，不得是撰寫該筆記的同一個 subagent，只回報不改筆記 | SKILL.md §階段一-6 |
+| 5 | 大批量模式改寫：刪除「Pass 1 triage 照常單流程完成」，改為指向新節 | SKILL.md §無人值守與大批量模式 |
+
+限制：
+- 分工寫在 skill 的指示裡，由主流程在指派時填 `model`；沒有機制強制，主流程漏填時 subagent 會沿用主流程的模型。
+- 各模型撰寫 source note 的錯誤率尚未實測；預設值依工作性質判斷，待以數篇文獻比較 QA 抽驗結果後調整。
+
+待辦：
+- `pipeline-flowchart.html` 未畫入模型分工。
+
 ## v3.4（2026-08-14）
 
 命名規則化＋temp 入庫快速指令（依使用者四條規則）。
