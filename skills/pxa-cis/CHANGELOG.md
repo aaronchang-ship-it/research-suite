@@ -1,5 +1,34 @@
 # cis skill — CHANGELOG
 
+## v0.2（2026-12-03，plugin 1.21.0）
+
+起因：取得品翔航太（PATUNG AERO）的標誌檔與 Logo 設計說明，且 repo 將改為私人。
+品牌資料改放在本 skill 內，配色與標誌規則依設計說明重寫。
+
+| 內容 | 落點 |
+|---|---|
+| 品牌資料夾 `cis/`：`brand.json`、設計說明 PDF、橫式標誌（全彩、反白）、圖形標誌、字樣 | `cis/` |
+| 取值順序改為 `defaults/brand.json` → `cis/brand.json`；不再讀取 `%USERPROFILE%\.pxa\brand\` | SKILL.md §1、§2 |
+| 配色改為藍黑：`primary` 炭灰 35363A、`secondary` 品牌藍 295CAA；新增 `logo_black` | SKILL.md §4、`cis/brand.json` |
+| 標誌組合表與規則：反白版只放炭灰底、留白 0.25 倍 | SKILL.md §7 |
+| 新增「品牌意象」一節：四個元素的意義與取材方式 | SKILL.md §8 |
+
+由維護者裁定：
+- 標誌與設計說明放進 repo，repo 之後改為私人。
+- 設計說明英文段落末尾的「PINXIANG AERO」是誤植，英文名稱為 PATUNG AERO。
+
+撰寫時的解讀（維護者未否決）：
+- 設計說明沒有列色碼：炭灰與品牌藍由第 1 頁的標誌組合圖取色，標誌黑由圖形標誌檔取色。
+- 設計說明沒有規定留白、最小尺寸與字型：留白自訂為圖形高度的 0.25 倍，字型沿用 Noto Sans TC。
+- 橫式標誌檔由設計說明內嵌的組合圖裁切（約 1000 px 寬），不是設計原檔。
+- 強調色橘 F2A541 不在設計說明內，沿用 v0.1 的版面自訂值。
+
+待辦：
+- 取得標誌的向量原檔（設計說明末頁有雲端資料夾連結），換掉裁切的點陣圖，並補上 PATUNGKUON 與中文全名兩種組合。
+- `defaults/brand.json` 的通用預設值仍是 v0.1 的藍色系，尚未決定是否保留。
+- `pxa-presentation` 的 `scripts/build_template.ps1` 內的色碼與字型仍是寫死的，尚未改為讀 `brand.json`。
+- `pxa-scribe`（docx）、`pxa-matlab-project`（README.html）尚未引用本 skill。
+
 ## v0.1（2026-11-23，plugin 1.18.0）
 
 建立。起因：簡報的配色與字型原本寫在 `pxa-presentation`，圖也要用到顏色；

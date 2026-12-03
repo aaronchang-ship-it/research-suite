@@ -28,7 +28,7 @@ Claude Code / Cowork **plugin marketplace**。內含文獻研究、標準寫作�
 | `pxa-scribe` | 盤問研究需求 → 證據盤點（vault 優先，無 vault 依專案編排規則或詢問）→ roadmap → NASA-TP 等級報告（documents/{STRN}.md，MD 先行） |
 | `pxa-presentation` | 由既有內容（對話、scribe 報告、literature 知識庫、專案 `output\`）產出簡報：進度匯報、技術審查、導讀教學與對外濃縮版；附 `.potx` 範本（草稿，流程待定） |
 | `pxa-diagram` | 方塊圖、流程圖、泳道圖的畫法（依角色上色、連線、圖例、分層；依圖種選工具：時序圖、流程圖、狀態圖用 Mermaid，架構與控制方塊圖用 SVG；附範本與轉檔腳本；草稿） |
-| `pxa-cis` | 識別系統的取值規則：品牌色、圖用的角色色、字型、標誌用法；公開的中性預設值＋私有品牌包 |
+| `pxa-cis` | 識別系統的取值規則：品牌色、圖用的角色色、字型、標誌用法、品牌意象；品牌資料在 skill 內的 `cis/` |
 | `pxa-standards` | SP 技術報告標準寫作規範檢查 |
 
 ### 2. MATLAB / Simulink 檔案建立與資料夾分類

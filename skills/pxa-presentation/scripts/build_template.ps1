@@ -4,19 +4,25 @@
 .DESCRIPTION
     以 PowerPoint 建立母片、佈景主題（配色、字型）與十種版面，另存為範本；
     再用各版面做一份示範簡報。需要本機安裝 PowerPoint；檔案須以 UTF-8（含 BOM）儲存。
-    不給 -LogoColor 與 -LogoWhite 時產出不含標誌的中性範本。
+    不給 -LogoColor 與 -LogoWhite 時產出不含標誌的範本。
+    -CoverArt、-ChapterArt 是封面與章節頁的底圖（scripts/build_topo.py 產生的玉山等高線圖層）；不給則留素色底。
 .EXAMPLE
     .\build_template.ps1 -OutDir C:\work\out
-    .\build_template.ps1 -OutDir C:\work\out -LogoColor C:\brand\logo_color.png -LogoWhite C:\brand\logo_white.png
+    .\build_template.ps1 -OutDir C:\work\out -LogoColor ..\..\pxa-cis\cis\logo_color.png -LogoWhite ..\..\pxa-cis\cis\logo_white.png -CoverArt ..\assets\topo_cover.png -ChapterArt ..\assets\topo_chapter.png
 #>
 param(
     [Parameter(Mandatory)][string]$OutDir,   # 產出資料夾（絕對路徑）
     [string]$LogoColor,                       # 全彩標誌，放白底頁右上
-    [string]$LogoWhite,                       # 反白標誌，放藍底的封面與章節頁
+    [string]$LogoWhite,                       # 反白標誌（炭灰底），放封面與章節頁
+    [string]$CoverArt,                        # 封面底圖（透明底 PNG，16:9）
+    [string]$ChapterArt,                      # 章節頁底圖（透明底 PNG，16:9）
     [string]$Plot                             # 示範簡報用的圖檔；不給則圖的佔位框留空
 )
 $ErrorActionPreference = 'Stop'
 $Neutral = -not ($LogoColor -and $LogoWhite)
+foreach ($n in 'LogoColor','LogoWhite','CoverArt','ChapterArt','Plot') {
+    $v = Get-Variable $n -ValueOnly; if ($v) { Set-Variable $n (Resolve-Path $v).Path }   # PowerPoint 需要絕對路徑
+}
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
 function Set-ThemeHantFont([string]$Path) {
@@ -48,7 +54,8 @@ $m.Name = 'PXA Presentation'
 
 # ---- theme ----
 $cs = $m.Theme.ThemeColorScheme
-$cols = @('1B2733','FFFFFF','0957C3','EEF3F6','0957C3','307FE2','F2A541','5F6B76','C9D3DA','333333','0957C3','5F6B76')
+# 依 pxa-cis：dk2＝color.primary（炭灰），accent1＝color.secondary（品牌藍）
+$cols = @('1B2733','FFFFFF','35363A','EEF1F5','295CAA','5B7FBF','F2A541','5F6B76','C9D3DA','231F20','295CAA','5F6B76')
 for ($i = 1; $i -le 12; $i++) { $cs.Colors($i).RGB = (C $cols[$i-1]) }
 $fs = $m.Theme.ThemeFontScheme
 foreach ($k in 1,3) { $fs.MajorFont.Item($k).Name = 'Noto Sans TC'; $fs.MinorFont.Item($k).Name = 'Noto Sans TC' }
@@ -70,7 +77,7 @@ foreach ($s in @($m.Shapes)) {
                  $p = $s.TextFrame.TextRange.Paragraphs($i)
                  $p.Font.Size = $sz[$i-1]; $p.Font.Color.ObjectThemeColor = $T1
                  $p.ParagraphFormat.SpaceBefore = 6; $p.ParagraphFormat.SpaceWithin = 1.1
-                 $p.ParagraphFormat.Bullet.Font.Color.ObjectThemeColor = $T2
+                 $p.ParagraphFormat.Bullet.Font.Color.ObjectThemeColor = $A1
                  $q = $s.TextFrame2.TextRange.Paragraphs($i).ParagraphFormat; $q.LeftIndent = 18*$i; $q.FirstLineIndent = -18
              } }
         16 { $s.Delete() }
@@ -119,7 +126,7 @@ function Stat($lay, $l, $t, $w, $h, [string]$name) {
     Card $s $BG2; $s.TextFrame.VerticalAnchor = 3
     $tr = $s.TextFrame.TextRange
     $tr.Paragraphs(2).IndentLevel = 2; $tr.Paragraphs(3).IndentLevel = 3; NoBullet $s 3
-    $p = $tr.Paragraphs(1); $p.Font.Size = 30; $p.Font.Bold = -1; $p.Font.Color.ObjectThemeColor = $T2; $p.ParagraphFormat.SpaceBefore = 0
+    $p = $tr.Paragraphs(1); $p.Font.Size = 30; $p.Font.Bold = -1; $p.Font.Color.ObjectThemeColor = $A1; $p.ParagraphFormat.SpaceBefore = 0
     $p = $tr.Paragraphs(2); $p.Font.Size = 14; $p.Font.Bold = -1; $p.Font.Color.ObjectThemeColor = $T1; $p.ParagraphFormat.SpaceBefore = 2
     $p = $tr.Paragraphs(3); $p.Font.Size = 12; $p.Font.Bold = 0;  $p.Font.Color.ObjectThemeColor = $A4; $p.ParagraphFormat.SpaceBefore = 2
     return $s
@@ -135,12 +142,23 @@ function NewLayout([string]$name, [bool]$dark) {
     }
     return $lay
 }
+function Art($lay, [string]$path) {
+    # 整頁底圖，放到最底層
+    if ($path) { $a = $lay.Shapes.AddPicture($path, 0, -1, 0, 0, 960, 540); $a.Name = 'Art'; $a.ZOrder(1) }
+}
 function TitleOf($lay) { foreach ($s in $lay.Shapes) { if ($s.Type -eq 14 -and $s.PlaceholderFormat.Type -eq 1) { return $s } } }
 
 $old = @($m.CustomLayouts)
 
 # 1 封面
 $lay = NewLayout '封面' $true
+Art $lay $CoverArt
+if ($CoverArt) {
+    # 主峰標記；位置對應 build_topo.py 的 PEAK_XY
+    $pk = $lay.Shapes.AddShape(7, 763, 262, 10, 9); $pk.Line.Visible = 0; $pk.Fill.ForeColor.ObjectThemeColor = $BG1; $pk.Name = 'Peak'
+    $pl = $lay.Shapes.AddTextbox(1, 778, 258, 170, 14); $pl.Name = 'PeakLabel'; Flat $pl
+    $pl.TextFrame.TextRange.Text = 'PATUNGKUON　3,952 m'; $pl.TextFrame.TextRange.Font.Size = 9; $pl.TextFrame.TextRange.Font.Color.ObjectThemeColor = $BG1
+}
 if (-not $Neutral) { $null = $lay.Shapes.AddPicture($logoWhite, 0, -1, 60, 56, 250, 53) }
 $t = TitleOf $lay; $t.Left = 60; $t.Top = 170; $t.Width = 840; $t.Height = 100; $t.TextFrame.VerticalAnchor = 4
 $t.TextFrame.TextRange.Font.Size = 48; $t.TextFrame.TextRange.Font.Color.ObjectThemeColor = $BG1; $t.TextFrame.TextRange.Text = '簡報標題'
@@ -153,8 +171,9 @@ $lay = NewLayout '章節頁' $true
 $null = TextPh $lay 60 130 400 96 '00' 'ChapterNo' 80 -1 $BG1
 $t = TitleOf $lay; $t.Left = 60; $t.Top = 236; $t.Width = 840; $t.Height = 64; $t.TextFrame.VerticalAnchor = 3
 $t.TextFrame.TextRange.Font.Size = 40; $t.TextFrame.TextRange.Font.Color.ObjectThemeColor = $BG1; $t.TextFrame.TextRange.Text = '章節標題'
-$null = TextPh $lay 60 312 700 90 '本章要回答的問題，一至兩句' 'ChapterLead' 18 0 $BG1
-if (-not $Neutral) { $null = $lay.Shapes.AddPicture($logoWhite, 0, -1, 770, 482, 150, 32) }
+$null = TextPh $lay 60 312 440 90 '本章要回答的問題，一至兩句' 'ChapterLead' 18 0 $BG1
+Art $lay $ChapterArt
+if (-not $Neutral) { $null = $lay.Shapes.AddPicture($logoWhite, 0, -1, 60, 474, 150, 32) }
 
 # 3 標題及內文
 $lay = NewLayout '標題及內文' $false

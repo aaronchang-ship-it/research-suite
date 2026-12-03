@@ -4,7 +4,7 @@ description: 把既有內容做成簡報的流程（草稿，流程與版型待�
 argument-hint: "[選填：簡報種類與主題，或來源報告 / vault 路徑]"
 ---
 
-# presentation — 由既有內容產出簡報 v0.1（草稿）
+# presentation — 由既有內容產出簡報 v0.2（草稿）
 
 > 📋 版本變更見 `CHANGELOG.md`。
 > **本 skill 尚未完成**：簡報種類、來源、上下游關係、版型與格式已定；流程、固定章節、每頁寫法、驗收條件尚未定案。
@@ -93,9 +93,9 @@ pxa-literature          pxa-modeler 等          模擬、測試、回放
 |---|---|
 | 產出格式 | 可編輯的 `.pptx`；頁面比例 16:9（960 × 540 pt） |
 | 順序 | 先產出文字大綱（MD），使用者確認內容後才轉成 `.pptx`；內容錯誤在轉檔前攔下 |
-| 範本 | `templates/pxa_presentation_template.potx`：原生 PowerPoint 範本，含母片、佈景主題與十種版面；不經 Claude 也能直接使用 |
+| 範本 | `templates/pxa_presentation_template.potx`：原生 PowerPoint 範本，含母片、佈景主題、標誌與十種版面；不經 Claude 也能直接使用 |
 | 示範 | `templates/pxa_presentation_demo.pptx`：每種版面各一頁，內容為虛構的版型示意 |
-| 重建 | `scripts/build_template.ps1`（需要本機有 PowerPoint）；改版型時改腳本後重建，不手改範本 |
+| 重建 | `scripts/build_template.ps1`（需要本機有 PowerPoint）；改版型時改腳本後重建，不手改範本。指令見 §5.3 |
 
 ### 5.1 佈景主題
 
@@ -111,8 +111,8 @@ pxa-literature          pxa-modeler 等          模擬、測試、回放
 
 | # | 版面 | 佔位框 | 用在 |
 |---|---|---|---|
-| 1 | 封面 | 標題、副標題（簡報種類｜階段）、單位與報告人、報告編號與版次 | 第一頁 |
-| 2 | 章節頁 | 章號、章節標題、導言 | 每章開頭 |
+| 1 | 封面 | 標題、副標題（簡報種類｜階段）、單位與報告人、報告編號與版次；底圖為玉山等高線與灰藍山體 | 第一頁 |
+| 2 | 章節頁 | 章號、章節標題、導言；底圖為玉山等高線 | 每章開頭 |
 | 3 | 標題及內文 | 內文、來源 | 方法、說明 |
 | 4 | 圖與說明 | 圖、說明、來源 | 一張圖配文字 |
 | 5 | 圖與數字卡 | 圖、兩張數字卡、說明、來源 | 一張圖配關鍵數字 |
@@ -129,12 +129,29 @@ pxa-literature          pxa-modeler 等          模擬、測試、回放
   `output\` 的檔名。
 - 頁尾的文件編號與版次由「插入 → 頁首及頁尾」一次套用到全部投影片。
 
-### 5.3 品牌包
+### 5.3 標誌與底圖
 
-本 repo 公開，`templates/` 的範本不含任何單位的標誌與名稱。品牌包的位置、內容與標誌規則見 `pxa-cis` §1、§2、§7。
+標誌、配色與品牌意象的規則見 `pxa-cis` §4、§7、§8；`templates/` 的範本已套用品翔航太的識別。
 
-- 產出簡報時先找品牌包內的品牌範本；找不到就用 `templates/` 的中性範本，並在回報中說明用的是哪一份。
-- 品牌範本由 `scripts/build_template.ps1` 加上 `-LogoColor`、`-LogoWhite` 產生，版面與中性範本相同。
+| 項目 | 內容 |
+|---|---|
+| 標誌 | 內頁右上用全彩版；封面左上、章節頁左下用反白版。檔案在 `pxa-cis` 的 `cis/` |
+| 深色頁 | 封面與章節頁用炭灰底（`color.primary`）；反白標誌只放在這個底色上 |
+| 封面底圖 | `assets/topo_cover.png`：玉山主峰周邊的等高線，山體自 2,500 m 起由底色逐層過渡到灰藍；主峰處有小三角與「PATUNGKUON 3,952 m」標註（可在版面中修改或刪除） |
+| 章節頁底圖 | `assets/topo_chapter.png`：同一範圍，只有等高線 |
+| 內頁 | 不放底圖 |
+
+- 底圖是透明底的圖片，放在版面的最底層，往標題的方向淡出；不是可編輯的圖形。
+- 底圖由 `scripts/build_topo.py` 產生：資料為 AWS Terrain Tiles 的公開高程圖磚（需要網路、numpy、matplotlib、Pillow）。
+  要改範圍、顏色或等高線間距時改腳本開頭的常數後重跑，不手改圖片。
+- 封面的主峰標記位置與 `build_topo.py` 的 `PEAK_XY` 對應；改了其中一個，另一個要跟著改。
+
+重建範本（在 `scripts/` 下執行）：
+
+```
+python build_topo.py ..\assets
+.\build_template.ps1 -OutDir ..\templates -LogoColor ..\..\pxa-cis\cis\logo_color.png -LogoWhite ..\..\pxa-cis\cis\logo_white.png -CoverArt ..\assets\topo_cover.png -ChapterArt ..\assets\topo_chapter.png
+```
 
 ## 6. 待定事項
 

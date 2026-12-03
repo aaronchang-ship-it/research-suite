@@ -1,0 +1,29 @@
+{
+  "name": "patung-aero",
+  "org": { "name_zh": "品翔航太股份有限公司", "name_en": "PATUNG AERO", "brand": "PATUNGKUON" },
+  "color": {
+    "primary": "35363A",
+    "secondary": "295CAA",
+    "ink": "1B2733",
+    "muted": "5F6B76",
+    "surface": "EEF1F5",
+    "line": "C9D3DA",
+    "accent": "F2A541",
+    "logo_black": "231F20"
+  },
+  "font": {
+    "zh": "Noto Sans TC",
+    "latin": "Noto Sans TC"
+  },
+  "logo": {
+    "color": "logo_color.png",
+    "white": "logo_white.png",
+    "symbol_color": "symbol_color.png",
+    "symbol_white": "symbol_white.png",
+    "wordmark_white": "wordmark_white.png",
+    "clear_space": "0.25H（H 為圖形高度；設計說明未規定，本值為自訂）",
+    "backgrounds": "全彩標誌：白底或淺色底；反白標誌：只用在炭灰底 35363A（設計說明的反白示範即此底色），不放在藍底"
+  },
+  "template": { "presentation": "pxa_presentation_template.potx" },
+  "source": "PATUNG AERO.pdf（Logo 設計概念與圖像解析）：第 1 頁標誌組合圖；色碼由該圖取色，文件本身未列色碼"
+}
