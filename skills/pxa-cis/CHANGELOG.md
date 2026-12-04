@@ -1,5 +1,15 @@
 # cis skill — CHANGELOG
 
+## v0.2.2（2026-12-03，plugin 1.21.2）
+
+由維護者裁定：簡報封面在底圖上加遮色，標誌要在遮色之上。新增透明底的反白橫式標誌 `cis/logo_white_clear.png`
+（由 `logo_white.png` 去掉炭灰底），`brand.json` 加 `logo.white_clear`；§7 的反白版底色規則放寬為
+「炭灰底，或炭灰底加遮色的簡報封面（用透明底版）」，仍不放在藍底。
+
+## v0.2.1（2026-12-03，plugin 1.21.1）
+
+由維護者裁定：內頁標題改用品牌藍。`color.secondary` 的用途加入「內頁標題」，`color.primary` 的用途拿掉「標題」（SKILL.md §4）。
+
 ## v0.2（2026-12-03，plugin 1.21.0）
 
 起因：取得品翔航太（PATUNG AERO）的標誌檔與 Logo 設計說明，且 repo 將改為私人。

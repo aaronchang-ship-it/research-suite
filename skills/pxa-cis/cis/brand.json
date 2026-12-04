@@ -18,11 +18,12 @@
   "logo": {
     "color": "logo_color.png",
     "white": "logo_white.png",
+    "white_clear": "logo_white_clear.png",
     "symbol_color": "symbol_color.png",
     "symbol_white": "symbol_white.png",
     "wordmark_white": "wordmark_white.png",
     "clear_space": "0.25H（H 為圖形高度；設計說明未規定，本值為自訂）",
-    "backgrounds": "全彩標誌：白底或淺色底；反白標誌：只用在炭灰底 35363A（設計說明的反白示範即此底色），不放在藍底"
+    "backgrounds": "全彩標誌：白底或淺色底；反白標誌：用在炭灰底 35363A（設計說明的反白示範即此底色），或炭灰底加遮色的簡報封面（用透明底版）；不放在藍底"
   },
   "template": { "presentation": "pxa_presentation_template.potx" },
   "source": "PATUNG AERO.pdf（Logo 設計概念與圖像解析）：第 1 頁標誌組合圖；色碼由該圖取色，文件本身未列色碼"
