@@ -131,7 +131,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <span>文件版本：〔v1.0〕</span>
     <span>日期：〔YYYY-MM-DD〕</span>
     <span>MATLAB Project：〔PROJECT〕.prj</span>
-    <span>讀者：專案成員、接手工程師、協作 AI</span>
+    <span>讀者：專案成員、接手工程師（給人看；Claude Code 讀 README.md 與 CLAUDE.md）</span>
   </div>
 </header>
 
@@ -177,7 +177,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <tr><td>工作範疇</td><td>〔建模、設計、驗證、參數、資料分析〕</td></tr>
     <tr><td>不做的事</td><td>〔例：不修改下游軟體的原始碼〕</td></tr>
     <tr><td>Toolbox</td><td>〔所需 toolbox〕</td></tr>
-    <tr><td>版本控制</td><td>git（分支 <code>〔branch〕</code>）；commit 由專案負責人執行</td></tr>
+    <tr><td>版本控制</td><td>〔選配。有 git：分支名稱、commit 由誰執行；沒有：寫「未使用」〕</td></tr>
     <tr><td>負責人</td><td>〔姓名，單位〕</td></tr>
   </table></div>
 
@@ -229,7 +229,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
             <div class="bx"><b>design\〔domain 2〕</b><small>〔內容〕</small></div>
           </div>
           <div class="grp">
-            <div class="bx"><b>veristand\</b><small>SIL / HIL 即時目標機模型</small></div>
+            <div class="bx"><b>veristand\</b><small>〔選配，沒有就刪除這一格〕SIL / HIL 即時目標機模型</small></div>
             <div class="bx hl">harness\（次系統與模組的獨立驗證）</div>
           </div>
         </div>
@@ -245,7 +245,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
         <div class="lab c5 r5">模組庫</div>
         <div class="band c5 r5">
           <div class="bx hl">library\（通用次系統；換機型只換參數）</div>
-          <div class="bx"><b>library\ulog\</b><small>跨階段共用的 ulog 讀取與繪圖工具</small></div>
+          <div class="bx"><b>library\ulogpost\</b><small>跨階段共用的 ulog 讀取與繪圖工具</small></div>
         </div>
 
         <div class="lab c6 r6">參數與結果</div>
@@ -276,7 +276,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
           <div class="bx"><b>〔作業系統〕</b></div>
         </div>
 
-        <div class="pillar p2">git 版本控制</div>
+        <div class="pillar p2">〔版本控制（選配；未使用就刪除這一柱）〕</div>
         <div class="pillar p1">撰碼與寫入規範</div>
       </div>
     </div>
@@ -291,7 +291,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <tr><th>層</th><th>資料夾</th><th>責任</th><th>不做的事</th></tr>
     <tr><td>資料（整合層級）</td><td><code>data\</code></td><td>依整合層級保存模組與分系統的原始交付、SIL / HIL / 飛測的 ulog；L3 根目錄的腳本把原始資料轉成 <code>.mat</code></td><td><code>source</code> 只增不改</td></tr>
     <tr><td>參數與結果</td><td><code>workspace\</code></td><td>全專案唯一的 <code>.mat</code> 交換區</td><td>不放腳本</td></tr>
-    <tr><td>模組庫</td><td><code>library\</code></td><td>可跨機型重用的次系統；數值一律由 <code>workspace\*.mat</code> 提供。<code>library\ulog\</code> 放跨階段共用的 ulog 工具</td><td><code>.slx</code> 不直接讀 <code>data\</code></td></tr>
+    <tr><td>模組庫</td><td><code>library\</code></td><td>可跨機型重用的次系統；數值一律由 <code>workspace\*.mat</code> 提供。<code>library\ulogpost\</code> 放跨階段共用的 ulog 工具</td><td><code>.slx</code> 不直接讀 <code>data\</code></td></tr>
     <tr><td>主模型</td><td><code>model\</code></td><td>整機組裝，用來 trim、線性化、跑 SIL</td><td>不含測試</td></tr>
     <tr><td>設計與驗證</td><td><code>design\</code>、<code>harness\</code>、<code>veristand\</code></td><td>設計；次系統與模組的驗證；即時目標機模型</td><td>取參數與驗證不用同一筆資料</td></tr>
     <tr><td>交付成果</td><td><code>output\</code>、<code>documents\</code></td><td>人可以直接讀的報表、圖、交接檔、技術報告</td><td>腳本不回頭讀 <code>output\</code>〔例外寫在第 9 節〕</td></tr>
@@ -367,7 +367,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
           <div class="sq">Code Analyzer<br><small>警告清光</small></div>
           <div class="sq">〔對照基準〕<br><small>〔設計與參考並列〕</small></div>
           <div class="sq">〔摘要表〕<br><small>〔指標〕</small></div>
-          <div class="sq">git diff<br><small>每次寫入可檢視、可還原</small></div>
+          <div class="sq">〔git diff 或寫入前後對照〕<br><small>每次寫入可檢視</small></div>
         </div>
       </div>
     </div>
@@ -474,14 +474,16 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <tr><td><code>model\</code></td><td>〔主模型〕</td><td><span class="st have">已有</span></td></tr>
     <tr><td><code>design\〔domain〕\</code></td><td>〔內容〕</td><td><span class="st have">已有</span></td></tr>
     <tr><td><code>workspace\</code></td><td><code>.mat</code> 集中區</td><td><span class="st have">已有</span></td></tr>
-    <tr><td><code>library\</code></td><td>通用次系統 library；<code>library\ulog\</code> 跨階段共用的 ulog 工具</td><td><span class="st new">待建</span></td></tr>
+    <tr><td><code>library\</code></td><td>通用次系統 library；<code>library\ulogpost\</code> 跨階段共用的 ulog 工具</td><td><span class="st new">待建</span></td></tr>
     <tr><td><code>harness\</code></td><td>次系統開迴路驗證、library 模組獨立驗證</td><td><span class="st new">待建</span></td></tr>
-    <tr><td><code>veristand\</code></td><td>SIL / HIL 即時目標機模型與腳本</td><td><span class="st have">已有</span></td></tr>
+    <tr><td><code>veristand\</code></td><td>〔選配，沒有就刪除這一列〕SIL / HIL 即時目標機模型與腳本</td><td><span class="st have">已有</span></td></tr>
     <tr><td><code>data\</code></td><td>依整合層級編排：module、system、simulation、ground、flight</td><td><span class="st fix">待整理</span> 〔原因〕</td></tr>
     <tr><td><code>output\</code></td><td>人可以直接讀的產出</td><td><span class="st have">已有</span></td></tr>
     <tr><td><code>documents\</code></td><td>技術報告草稿</td><td><span class="st have">已有</span></td></tr>
     <tr><td><code>temp\</code></td><td>收件匣：新收到、尚未分類的檔案；不上 path、不被腳本與模型引用，常態為空</td><td><span class="st have">已有</span></td></tr>
-    <tr><td><code>cache\</code>、<code>resources\</code>、<code>.git\</code>、各處 <code>slprj\</code></td><td>建置快取、Project 內部資源、版本庫</td><td>不可手動編輯</td></tr>
+    <tr><td><code>research\</code></td><td>〔選配，沒有就刪除這一列〕文獻原檔與知識庫</td><td><span class="st have">已有</span></td></tr>
+    <tr><td><code>third\</code></td><td>〔選配，沒有就刪除這一列〕第三方程式與工具；不改內容</td><td><span class="st have">已有</span></td></tr>
+    <tr><td><code>cache\</code>、<code>resources\</code>、各處 <code>slprj\</code>〔有 git 時加上 <code>.git\</code>〕</td><td>建置快取、Project 內部資源、版本庫</td><td>不可手動編輯</td></tr>
   </table></div>
 
   <h3><code>data\</code> 的編排</h3>
@@ -492,7 +494,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <tr><td><code>system</code></td><td>多個模組整合成的分系統</td><td>多模組整合測試，或該分系統的數學模型資料</td><td><code>aerodynamics</code>、<code>propulsion</code>、<code>structure</code>、<code>performance</code></td></tr>
     <tr><td><code>simulation</code></td><td>多個分系統整合，純軟體</td><td>SIL 的 ulog</td><td><code>sil</code></td></tr>
     <tr><td><code>ground</code></td><td>多個分系統整合，實體硬體在地面</td><td>HIL 的 ulog</td><td><code>hil1</code>、<code>hil2</code></td></tr>
-    <tr><td><code>flight</code></td><td>整機</td><td>飛測的 ulog 與飛後分析</td><td>無，檔案直接放 <code>flight\</code></td></tr>
+    <tr><td><code>flight</code></td><td>整機</td><td>飛測的 ulog 與飛後分析</td><td>測試日期 <code>〔YYYYMMDD〕</code></td></tr>
   </table></div>
   <div class="eq">data\module\&lt;元件&gt;\   或   data\system\&lt;分系統&gt;\
 ├─ source\   原始交付（csv / txt / xlsx），只增不改
@@ -539,22 +541,13 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <tr><td>HIL2</td><td><code>data\ground\hil2\</code></td><td>〔結構與激振器〕＋模擬器</td><td>〔目的〕</td></tr>
     <tr><td>FT</td><td><code>data\flight\</code></td><td>實機飛行測試</td><td>〔目的〕</td></tr>
   </table></div>
-  <p>這四個資料夾只收 ulog 與由它衍生的檔案，資料夾內平放、靠檔名排序。只測單一分系統特性的試驗屬該分系統，放 <code>data\system\〔分系統〕\</code>。機上地面測試（非 HIL）資料不在收件範圍。</p>
-  <h3>ulog 檔名</h3>
-  <div class="eq">&lt;階段&gt;_&lt;機型版本&gt;_NO&lt;架次&gt;_&lt;YYYYMMDD&gt;_&lt;HHMM&gt;.ulg
-例：HIL1_〔機型〕MK20_NO001_20261122_1430.ulg</div>
-  <div class="tbl"><table>
-    <tr><th>欄位</th><th>規則</th></tr>
-    <tr><td>階段</td><td><code>SIL</code>、<code>HIL1</code>、<code>HIL2</code>、<code>FT</code>，大寫</td></tr>
-    <tr><td>機型版本</td><td>機型＋兩碼版本，不含小數點（MK2.0 寫成 <code>MK20</code>）</td></tr>
-    <tr><td>架次</td><td><code>NO</code>＋三碼流水號，補零</td></tr>
-    <tr><td>日期與時間</td><td><code>YYYYMMDD</code>、<code>HHMM</code>（24 小時制）</td></tr>
-  </table></div>
-  <p>衍生檔（<code>.mat</code>、<code>.csv</code>、圖）沿用同一主檔名，只換副檔名或加後綴。</p>
+  <p>這四個資料夾只收 ulog，各依測試日期分 <code>〔YYYYMMDD〕\</code>，ulog 保留交付時的原檔名。只測單一分系統特性的試驗屬該分系統，放 <code>data\system\〔分系統〕\</code>。機上地面測試（非 HIL）資料不在收件範圍。</p>
+  <h3>分析產出</h3>
+  <p>由 ulog 分析出來的圖、表、報告素材放 <code>output\〔階段〕\〔YYYYMMDD〕\〔ulog 主檔名〕\</code>，方便寫報告、人工檢核與交接；給下游腳本讀的 <code>.mat</code> 放 <code>workspace\</code>。</p>
   <h3>分析工具</h3>
   <div class="tbl"><table>
     <tr><th>位置</th><th>檔案</th><th>說明</th></tr>
-    <tr><td><code>library\ulog\</code></td><td>〔檔名〕</td><td>跨階段共用的 ulog 讀取與繪圖</td></tr>
+    <tr><td><code>library\ulogpost\</code></td><td>〔檔名〕</td><td>跨階段共用的 ulog 讀取與繪圖</td></tr>
   </table></div>
 </section>
 
@@ -567,9 +560,9 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <tr><th>項目</th><th>規則</th></tr>
     <tr><td>協作 AI 的寫入</td><td>只寫負責人指定的檔案；先列寫入清單，得到明確確認後才執行；確認只對該次清單有效</td></tr>
     <tr><td>刪除</td><td>協作 AI 不刪除；列出清單由負責人處理</td></tr>
-    <tr><td>git</td><td>〔誰執行 commit；協作 AI 可以執行哪些指令〕</td></tr>
+    <tr><td>版本控制（選配）</td><td>〔有 git：誰執行 commit、協作 AI 可以執行哪些指令；沒有：寫入清單附修改前後對照〕</td></tr>
     <tr><td>保護清單</td><td>〔需逐檔指名才可修改的檔案〕</td></tr>
-    <tr><td>絕不觸碰</td><td><code>.git\</code>、<code>cache\</code>、任何 <code>slprj\</code>、<code>resources\</code></td></tr>
+    <tr><td>絕不觸碰</td><td><code>cache\</code>、任何 <code>slprj\</code>、<code>resources\</code>〔有 git 時加上 <code>.git\</code>〕</td></tr>
   </table></div>
 
   <h3>MATLAB 撰碼</h3>
@@ -609,7 +602,7 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
     <li>開啟 <code>〔PROJECT〕.prj</code>，開啟主模型，對照第 6 節看一遍次系統。</li>
     <li>開啟 <code>〔一支代表性的腳本〕</code>，讀檔頭：這是全專案檔頭與流程寫法的範本。</li>
     <li>開啟 <code>〔一份代表性的報表〕</code>，對照第 7 節看懂每一列。</li>
-    <li>依序執行一條流程：〔腳本順序〕。執行前先確認 <code>workspace\</code> 與 <code>output\</code> 已在版本控制內或已備份。</li>
+    <li>依序執行一條流程：〔腳本順序〕。執行前先確認 <code>workspace\</code> 與 <code>output\</code> 已備份（專案有版本控制時，確認已在版本控制內）。</li>
     <li>挑第 12 節的一項待整理事項，與負責人確認後開始。</li>
   </ol>
   <div class="why"><b>修改任何東西之前先問自己三件事：</b>這個檔案在保護清單內嗎？改動後下游腳本讀到的 <code>workspace\*.mat</code> 欄位還一致嗎？〔平行的 domain〕需要同步修改嗎？</div>

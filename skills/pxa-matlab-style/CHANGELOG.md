@@ -1,5 +1,35 @@
 # matlab-style skill — CHANGELOG
 
+## v0.3（2026-12-05，plugin 1.22.0）
+
+起因：本 skill 與維護者專案的 `CLAUDE.md` 各寫一份撰碼規則，且都寫「衝突時以本檔為準」。
+維護者裁定：本 skill 為撰碼風格的正本，專案 `CLAUDE.md` 只留專案特有內容；有出入的規則
+依專案 61 支現行 `.m` 的實際寫法定案。
+
+| # | 變更 | 依據（有用到的檔案數） | 落點 |
+|---|------|------|------|
+| 1 | 開頭寫明本檔是正本，以及專案 `CLAUDE.md` 哪些內容優先 | 維護者裁定 | 開頭 |
+| 2 | 角度換算改用 `rad2deg` / `deg2rad`，不用 `convang` | 11 支對 4 支 | §9、§14 |
+| 3 | 既有檔案沿用原有引號，使用者點名才統一；新程式仍一律 `"` | 舊檔未被統一改；新檔全為 `"` | §8、§14 |
+| 4 | 檔頭加入 `States`、模型的 `Inputs` / `Outputs`、case 清單（與 Simulink 模型相關時才列，放 `Workflow` 之後，標題加括號說明）；引文與 `Ref` 之間空一行 | trim、線性化、設計腳本的現行檔頭 | §2.1 |
+| 5 | `Copyright` 年份 = `Modified` 的年份 | 專案定案 | §2.1 |
+| 6 | 「一行一敘述」的例外統一為兩個：case table、檔頭清除指令（原 §1 與 §5.1 寫法不一致） | trim 腳本的 case table | §5.1 |
+| 7 | 繪圖補上：一張圖不超過 3 列、頻譜類、dB 類 `YLim`、colormap 一律 `turbo` | 專案 `CLAUDE.md` 繪圖慣例；`turbo` 為維護者偏好 | §11 |
+| 8 | 補上原本只寫在專案 `CLAUDE.md` 的規則：函式以 `end` 收尾、檔名 = 頂層函式名、類別 UpperCamelCase、避免負向名 | 專案 `CLAUDE.md` | §2.2、§13 |
+| 9 | 版本控制改為選配：`Modified` 列不再提版本控制；統一流程的回報依專案有無版本控制二選一 | 維護者裁定 | §2.1、§14 |
+
+維持不變、專案現行檔案已大多符合的規則：iterator `index<Meaning>`（43 支對 5 支）、
+`tiledlayout` 不用 `subplot`（15 支對 5 支）、`groot` 預設、`%% Step N:` 分段。
+
+撰寫時的解讀（維護者未逐項確認）：
+- 角度以外的換算（`convangvel`、`convvel`、`convacc`、`convlength`）維持原規則，專案有 8 支在用。
+- dB 類的 `yMargin`、`yStep` 與頻譜的 `XLim` / `YLim` 數值屬於專案，skill 只寫做法。
+
+待辦：
+- 個人版 v0.1（`~\.claude\skills\pxa-matlab-style`）仍在同一台機器上，會與本版同時被載入，待維護者移除。
+- `pxa-matlab-project` 的 `templates/CLAUDE.md` 仍內嵌一份撰碼準則，待專案 `CLAUDE.md` 瘦身定案後同步。
+- 待決事項 a、b、c 不變。
+
 ## v0.2（2026-11-21，plugin 1.15.0）
 
 起因：v0.1 是個人 skill，只在一台機器上；本版依九支現行 `.m`（控制設計腳本與兩支共用函式、

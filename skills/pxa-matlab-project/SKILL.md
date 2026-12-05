@@ -1,13 +1,14 @@
 ---
 name: pxa-matlab-project
-description: MATLAB / Simulink 專案的資料夾分類、檔案歸類與專案 README（MD＋HTML 雙軌）SOP：九個固定的第 1 層資料夾（data / workspace / library / model / design / harness / veristand / output / documents）加上 temp 收件匣、相依鏈、三個判斷問句、data 依整合層級（module / system / simulation / ground / flight）的編排、ulog 檔名規則、機器讀與人讀的產出雙軌、命名規則，以及搬移檔案時的清單、確認與 MATLAB Project 路徑同步。凡使用者提到建立新的 MATLAB 專案、專案範本、寫或更新專案 README / 專案說明書、資料夾結構、資料夾分類、檔案該放哪裡、整理或盤點專案資料夾、歸檔 temp 收件匣裡的新檔案、ulog 命名、搬移或改名 .m / .slx / .mat / .ulg、新增一個 domain、模組或分系統的資料夾——即使沒有明說 skill 名稱——都應使用本 skill。建模工作流屬 pxa-modeler、.m 撰碼風格屬 pxa-matlab-style；本 skill 只管「檔案放哪裡、叫什麼、怎麼搬」。
+description: MATLAB / Simulink 專案的資料夾分類、檔案歸類與專案 README（MD＋HTML 雙軌）SOP：第 1 層資料夾分標配（data / workspace / library / model / design / harness / output / documents / temp，每個專案都有）與選配（veristand / research / third，有需求才開）、根目錄文件的讀者分工（CLAUDE.md 與 README.md 給 Claude Code，README.html 給人）、相依鏈、三個判斷問句、data 依整合層級（module / system / simulation / ground / flight）的編排、整合測試資料依日期分資料夾、機器讀與人讀的產出雙軌、命名規則，以及搬移檔案時的清單、確認與 MATLAB Project 路徑同步。凡使用者提到建立新的 MATLAB 專案、專案範本、寫或更新專案 README / 專案說明書、畫設計流程的時序圖（每一步的程式、素材、產出與迴圈）、資料夾結構、資料夾分類、檔案該放哪裡、整理或盤點專案資料夾、歸檔 temp 收件匣裡的新檔案、ulog 或測試資料該放哪裡、搬移或改名 .m / .slx / .mat / .ulg、新增一個 domain、模組或分系統的資料夾——即使沒有明說 skill 名稱——都應使用本 skill。建模工作流屬 pxa-modeler、.m 撰碼風格屬 pxa-matlab-style；本 skill 只管「檔案放哪裡、叫什麼、怎麼搬」。
 argument-hint: "[選填：新專案代號，或要歸類 / 盤點的檔案與資料夾]"
 ---
 
-# matlab-project — MATLAB / Simulink 專案資料夾分類與檔案歸類 v1.2
+# matlab-project — MATLAB / Simulink 專案資料夾分類與檔案歸類 v1.5
 
 > 📋 版本變更見 `CHANGELOG.md`。
 > 範本：`templates/CLAUDE.md`、`templates/README.md`、`templates/README.html`（新專案直接複製後取代佔位字）。
+> 資料夾樹總表：`folder_tree.xlsx`（L1–L4 階梯式排列＋用途＋標配／選配，給人看的速查表；內容與本檔不一致時以本檔為準，改了 §2、§4、§5 要同步更新）。
 
 定位：research-suite 的 MATLAB / Simulink 這條線共三個 skill——本 skill 管檔案放哪裡，
 `pxa-modeler` 管模型怎麼建與驗證，`pxa-matlab-style` 管 `.m` 怎麼寫。
@@ -19,7 +20,7 @@ argument-hint: "[選填：新專案代號，或要歸類 / 盤點的檔案與資
 
 | 工作 | 觸發 | 產出 |
 |---|---|---|
-| A. 建立新專案 | 「開一個新專案」「照範本建資料夾」 | 資料夾骨架、`CLAUDE.md`、`README.md`（§7） |
+| A. 建立新專案 | 「開一個新專案」「照範本建資料夾」 | 資料夾骨架、`CLAUDE.md`、`README.md`、`README.html`（§7） |
 | B. 歸類檔案 | 「這個檔案放哪裡」、寫新檔之前 | 一行結論：位置＋檔名＋依據（§3、§4） |
 | C. 盤點既有專案 | 「整理資料夾」「檢查有沒有放錯」 | 盤點表 → 搬移清單 → 確認後執行（§8） |
 | D. 寫或更新 README | 「寫 README」「更新專案說明書」、資料夾或流程有變動之後 | `README.md` ＋ `README.html` 同步更新（§10） |
@@ -29,28 +30,61 @@ argument-hint: "[選填：新專案代號，或要歸類 / 盤點的檔案與資
 
 ## 2. 第 1 層資料夾（用詞固定，不自行新增）
 
+第 1 層資料夾分兩種。**標配**是每個 MATLAB / Simulink 專案都有的九個，建立新專案時一次開齊；
+**選配**只在專案有那個需求時才開，沒有需求就不開，不留空資料夾。兩種的用詞都固定，不改名、不合併。
+
+### 標配（九個）
+
 | 資料夾 | 用途 | 放什麼 |
 |---|---|---|
 | `data\` | 依整合層級編排的資料（§5） | 模組與分系統的原始交付、轉出的 `.mat`、分析圖、該層專屬的腳本與模型；SIL / HIL / 飛測的 ulog |
 | `workspace\` | `.mat` 集中區 | 參數、trim / 線性化 / 設計結果；各腳本統一由此讀寫 |
-| `library\` | 通用次系統 library `.slx`；跨階段共用的 `.m` 工具 | 推進、風場、大氣等獨立建模的模組；`library\ulog\`（ulog 讀取與繪圖工具） |
+| `library\` | 通用次系統 library `.slx`；跨階段共用的 `.m` 工具 | 推進、風場、大氣等獨立建模的模組；`library\ulogpost\`（ulog 讀取與繪圖工具） |
 | `model\` | 主 plant 模型 | 整機組裝模型；不含測試 |
 | `design\` | 設計腳本 | init / trim / linearize / design / sim，依 domain 分子資料夾 |
 | `harness\` | 驗證 | 次系統開迴路驗證、library 模組獨立驗證（`.slx` ＋ 測試 `.m`） |
-| `veristand\` | SIL / HIL 即時目標機模型 | 即時目標機用的包裝模型與 init / sim 腳本 |
 | `output\` | 人類可讀產出 | `.xlsx` / `.txt` / 參數檔 / 圖檔；交接其他分系統或作報告素材 |
 | `documents\` | 技術報告草稿 | `.md` |
 | `temp\` | 收件匣（§9） | 新收到、尚未分類的檔案；歸檔後清空 |
-| 根目錄 | 專案說明與協作指引 | `README.md`、`README.html`、`CLAUDE.md`、`<PROJECT>.prj` |
 
-`cache\`、`*\slprj\`、`resources\`、`.git\` 由工具自動產生，不讀寫、不搬移。
+### 選配（有需求才開）
 
-用不到的資料夾可以不開（例如沒有即時目標機就沒有 `veristand\`），但不改名、不合併。
+| 資料夾 | 什麼時候開 | 放什麼 |
+|---|---|---|
+| `veristand\` | 專案要上即時目標機做 SIL / HIL | 即時目標機用的包裝模型與 init / sim 腳本 |
+| `research\` | 專案有文獻研究，要建知識庫 | 文獻原檔與知識庫；內部編排依 `pxa-literature`，本 skill 不規定 |
+| `third\` | 專案用到第三方程式或工具 | 第三方的程式、工具與其安裝檔，保留原始名稱與版本號；不改內容 |
 
-`temp\` 是第 1 層資料夾，但不在相依鏈內：任何腳本、模型都不得讀取或引用 `temp\` 的路徑，
-也不加入 MATLAB path。常態為空，檔案不在此長期存放。
+### 根目錄的檔案與讀者
 
-### 2.1 相依鏈
+| 檔案 | 給誰讀 | 內容 |
+|---|---|---|
+| `CLAUDE.md` | Claude Code | 協作規則：授權與寫入流程、保護清單、專案慣例 |
+| `README.md` | Claude Code | 專案現況的文字精簡版：資料夾、流程、核心資料檔、命名（§10） |
+| `README.html` | 人 | 專案說明書：圖、方法、交接步驟（§10） |
+| `<PROJECT>.prj` | MATLAB | MATLAB Project 檔 |
+
+兩份 `.md` 是寫給 Claude Code 的，人不靠它們了解專案；要給人看的內容一律做成 HTML（§10）。
+
+`cache\`、`*\slprj\`、`resources\` 由工具自動產生，不讀寫、不搬移；專案有 `.git\` 時也一樣。
+
+`temp\`、`research\`、`third\` 不在相依鏈內：任何腳本、模型都不得讀取或引用 `temp\` 的路徑，也不加入 MATLAB path；
+`temp\` 常態為空，檔案不在此長期存放。`research\` 底下若有自己的 `temp\`，那是 `pxa-literature` 的文獻收件匣，不適用 §9。
+
+### 2.1 版本控制是選配
+
+不是每個專案資料夾都有版本控制。動手前先看專案根目錄有沒有 `.git\`（或專案 `CLAUDE.md` 怎麼寫），
+依狀況選做法；不替專案建立或移除版本庫。
+
+| 項目 | 有版本控制 | 沒有版本控制 |
+|---|---|---|
+| 寫入前的基線 | 確認工作區乾淨 | 寫入清單附完整的修改前後對照；搬移則附原路徑與新路徑 |
+| 寫入後的回報 | 差異統計 | 實際變更的檔案與行號；搬移的檔案附雜湊比對結果 |
+| 還原 | 由負責人用版本控制還原 | 只能照回報的對照手動改回，清單中要先提醒 |
+| 產出的歷程 | 交給版本控制 | 需要保留舊版時在檔名加日期 |
+| Claude 可執行的指令 | 只跑唯讀指令；add / commit / push 由負責人執行 | 不適用 |
+
+### 2.2 相依鏈
 
 只能由左往右相依，不可反向：
 
@@ -87,10 +121,14 @@ data\ → workspace\*.mat → library\ → model\ → { design\, harness\ }
 | 由原始檔轉出的 `.mat` | 同一個 L3 的 `mat\` |
 | 資料分析後的圖 | 同一個 L3 的 `figure\` |
 | 該 L3 專屬的分析腳本、設計腳本 `.m` 與模型 `.slx` | L3 根目錄（不另開 `scripts\`、`model\`） |
-| SIL / HIL1 / HIL2 / 飛測的 ulog 與其衍生檔 | `data\simulation\sil\`、`data\ground\hil1\`、`data\ground\hil2\`、`data\flight\`（§5.3、§6.3） |
+| SIL / HIL1 / HIL2 / 飛測的 ulog | `data\simulation\sil\<YYYYMMDD>\`、`data\ground\hil1\<YYYYMMDD>\`、`data\ground\hil2\<YYYYMMDD>\`、`data\flight\<YYYYMMDD>\`（§5.3），保留原檔名 |
+| 由 ulog 分析出來的圖、表、報告素材 | `output\<階段>\<YYYYMMDD>\<ulog 主檔名>\`（§5.3），例 `output\flight\<YYYYMMDD>\<ulog 主檔名>\` |
+| 由 ulog 轉出、給下游腳本讀的 `.mat` | `workspace\` |
 | 只給單一階段用的分析 `.m` | 該階段的資料夾 |
-| 兩個階段以上共用的 ulog 讀取、繪圖 `.m` | `library\ulog\` |
+| 兩個階段以上共用的 ulog 讀取、繪圖 `.m` | `library\ulogpost\` |
 | 新收到、尚未分類的檔案 | `temp\`（§9） |
+| 第三方程式、工具與其安裝檔 | `third\`（選配） |
+| 文獻原檔與知識庫 | `research\`（選配；內部依 `pxa-literature`） |
 | 模型執行時要讀的參數 `.mat` | `workspace\` |
 | trim / 線性化 / 設計 / 模擬結果 `.mat` | `workspace\<project>_<DOMAIN>_<Stage>Results.mat` |
 | library `.slx` | `library\` |
@@ -98,16 +136,18 @@ data\ → workspace\*.mat → library\ → model\ → { design\, harness\ }
 | init / trim / linearize / design / sim 的 `.m` 與其線性模型 | `design\<domain>\` |
 | 設計工具的 session 檔與自動產生的 tuner 腳本 | `design\<domain>\` 原處（例外，不搬到 `workspace\`） |
 | 驗證用 `.slx` 與測試 `.m` | `harness\` |
-| 即時目標機的包裝模型與 init / sim 腳本 | `veristand\` |
+| 即時目標機的包裝模型與 init / sim 腳本 | `veristand\`（選配） |
 | 交接用的 `.xlsx` / `.txt` / 參數檔、報告用圖檔 | `output\`（依 domain 或用途分子資料夾） |
 | 技術報告草稿 | `documents\` |
 
-規則沒有列到的檔案種類（例如論文 PDF、規格書、第三方程式、要停用的舊檔）：
+規則沒有列到的檔案種類（例如專案沒有 `research\` 時的論文 PDF、規格書、要停用的舊檔）：
 不自創資料夾名稱，列出檔案與兩個候選位置，請負責人裁定，並把裁定寫進專案 `CLAUDE.md`。
 
 ## 5. `data\` 的編排
 
 `data\` 的第 2 層（L2）是整合層級，由下而上五級：module → system → simulation → ground → flight。
+這個順序同時是驗證的先後：模組先驗，再驗分系統，再跑 SIL，再上 HIL，最後飛測；所以判斷一筆資料放哪一級，
+也可以問「它是哪一個驗證階段產生的」。
 文件一律照這個順序列出，不靠資料夾名稱排序；資料夾名稱不帶編號前綴。
 
 ### 5.1 L2：整合層級
@@ -116,9 +156,9 @@ data\ → workspace\*.mat → library\ → model\ → { design\, harness\ }
 |---|---|---|---|
 | `module` | 單一模組（元件） | 模組本身的資料：規格、性能圖、單體測試 | 廠牌或元件名（`<廠牌>`、`<元件>`） |
 | `system` | 多個模組整合成的分系統 | 多模組整合測試，或該分系統的數學模型資料 | `aerodynamics` / `propulsion` / `structure` / `performance` |
-| `simulation` | 多個分系統整合，純軟體 | SIL 的 ulog | `sil` |
-| `ground` | 多個分系統整合，實體硬體在地面 | HIL 的 ulog | `hil1`、`hil2` |
-| `flight` | 整機 | 飛測（ft）的 ulog 與飛後分析 | 無，檔案直接放 `flight\` |
+| `simulation` | 多個分系統整合，純軟體 | SIL 的 ulog | `sil`，其下依測試日期 `<YYYYMMDD>` |
+| `ground` | 多個分系統整合，實體硬體在地面 | HIL 的 ulog | `hil1`、`hil2`，其下依測試日期 `<YYYYMMDD>` |
+| `flight` | 整機 | 飛測（ft）的 ulog 與飛後分析 | 測試日期 `<YYYYMMDD>` |
 
 依序問，第一個答「是」的就是 L2：
 
@@ -160,10 +200,14 @@ data\module\<元件>\   或   data\system\<分系統>\
 | HIL2 | `data\ground\hil2\` | 結構＋激振器＋模擬器，檢驗結構耦合下的功能性與穩定性 |
 | FT | `data\flight\` | 實機飛行測試 |
 
-- 資料夾內平放，不另開架次、日期或 `source` / `mat` / `figure` 子資料夾；靠檔名排序（§6.3）。
-- 由某個 ulog 衍生的 `.mat`、`.csv`、圖放在同一個資料夾，沿用該 ulog 的主檔名。
-- 只給單一階段用的分析腳本放該階段的資料夾；兩個階段以上共用的讀取與繪圖工具放 `library\ulog\`，
-  不放 `data\` 根目錄。`library\ulog\` 的內部檔案結構本 skill 不規定。
+- 四個階段都依測試日期分資料夾：`<階段資料夾>\<YYYYMMDD>\`，同一天的 ulog 放在一起；日期資料夾底下不再開
+  架次或 `source` / `mat` / `figure` 子資料夾。
+- ulog 保留交付時的原檔名，不改名：ulog 來自 SIL、HIL、飛測不同的工程師，各有各的命名方式，本 skill 不規定。
+- 由 ulog 分析出來的東西不放在 `data\`：圖、表、報告素材放 `output\<階段>\<YYYYMMDD>\<ulog 主檔名>\`
+  （`<階段>` 用 `sil` / `hil1` / `hil2` / `flight`），方便寫報告、人工檢核、交給其他工程師；給下游腳本讀的 `.mat` 放 `workspace\`（§6.1）。
+- 只收本專案機型的資料；其他機型的 ulog 屬於它自己的專案，暫放時要回報。
+- 只給單一階段用的分析腳本放該階段資料夾的根目錄（與日期資料夾同一層）；兩個階段以上共用的讀取與繪圖工具放 `library\ulogpost\`，
+  不放 `data\` 根目錄。`library\ulogpost\` 的內部檔案結構本 skill 不規定。
 - 機上地面測試（非 HIL）資料不在收件範圍，不為它開資料夾；收到時留在 `temp\` 並回報（§9）。
 
 ## 6. 產出與命名
@@ -176,7 +220,7 @@ data\module\<元件>\   或   data\system\<分系統>\
 | 人讀 | `output\` | `.xlsx` / `.txt` / 參數檔 / 圖檔 | 其他分系統、報告 |
 
 設計與模擬腳本兩軌同時輸出：每個 case 收進 struct array，一次存一個結果檔；
-同一份結果再寫成人看得懂的表與圖。腳本每次執行覆寫 `output\` 的同名檔，歷程交給版本控制。
+同一份結果再寫成人看得懂的表與圖。腳本每次執行覆寫 `output\` 的同名檔；歷程的保留方式見 §2.1。
 
 ### 6.2 命名
 
@@ -184,38 +228,22 @@ data\module\<元件>\   或   data\system\<分系統>\
 |---|---|
 | `.m` / `.slx` 檔名 | `<project>_<domain>_<purpose>`，snake_case；離開資料夾仍看得出歸屬 |
 | 結果檔 | `workspace\<project>_<DOMAIN>_<Trim/Linearized/Design>Results.mat` |
-| 資料檔日期 | `YYMMDD` 或 `YYYYMMDD`（ulog 一律照 §6.3） |
+| 資料檔日期 | `YYMMDD` 或 `YYYYMMDD`；整合測試的日期資料夾一律 `YYYYMMDD` |
 | 典型流程 | `_init` → `_trim` → `_linearize` → `_design` → `_sim`，每一步的輸入是上一步的結果檔 |
 
 `.m` 的檔頭、分段與撰碼風格見 `pxa-matlab-style`。
 
-### 6.3 ulog 檔名
-
-格式：`<階段>_<機型版本>_NO<架次>_<YYYYMMDD>_<HHMM>`
-例：`HIL1_UAV01MK20_NO001_20261122_1430.ulg`
-
-| 欄位 | 規則 |
-|---|---|
-| 階段 | `SIL` / `HIL1` / `HIL2` / `FT`，大寫 |
-| 機型版本 | 機型＋兩碼版本，不含小數點：`UAV01MK20` 代表 UAV01 MK2.0，後續 `UAV01MK21`、`UAV01MK22`… |
-| 架次 | `NO` ＋三碼流水號，補零（`NO001`） |
-| 日期 | `YYYYMMDD`，四碼西元年 |
-| 時間 | `HHMM`，24 小時制 |
-
-- 不另開架次或日期子資料夾；同一資料夾內直接以檔名排序。
-- 衍生檔（`.mat`、`.csv`、圖）沿用同一主檔名，只換副檔名或加後綴。
-- 這條規則只適用於 ulog 與其衍生檔；進 `source\` 的原始交付保留原檔名。
-
 ## 7. 工作 A：建立新專案
 
-1. 問清楚三件事：專案顯示名 `<PROJECT>`、檔名前綴 `<project>`（小寫）、有哪些 domain 與分系統。
+1. 問清楚四件事：專案顯示名 `<PROJECT>`、檔名前綴 `<project>`（小寫）、有哪些 domain 與分系統、三個選配資料夾各要不要開。
 2. 列寫入清單（要建的資料夾、三份範本檔）→ 負責人確認。
-3. 建第 1 層資料夾（用不到的不建）；空資料夾要進版本控制時放 `.gitkeep`。
+3. 建九個標配資料夾，加上負責人點名要的選配資料夾；專案有版本控制、且空資料夾要進版本庫時放 `.gitkeep`。
 4. 複製 `templates/CLAUDE.md`、`templates/README.md`、`templates/README.html` 到專案根目錄，把 `<PROJECT>`、`<project>`、
    `<負責人>`、版本與 toolbox 取代成實際內容；範本中不適用的節刪掉，不留空欄。
 5. MATLAB Project（`.prj`）由負責人在 MATLAB 建立，或依 MathWorks 官方 skill
-   `managing-simulink-projects` 操作；`library\`（含 `library\ulog\`）、`model\`、`design\<domain>\`、`harness\` 上 project path，
-   `data\`、`workspace\`、`output\`、`documents\`、`temp\` 不上 path（腳本以相對專案根目錄的路徑讀寫）。
+   `managing-simulink-projects` 操作；`library\`（含 `library\ulogpost\`）、`model\`、`design\<domain>\`、`harness\` 上 project path，
+   `data\`、`workspace\`、`output\`、`documents\`、`temp\`、`research\` 不上 path（腳本以相對專案根目錄的路徑讀寫）；
+   `veristand\` 與 `third\` 裡要被呼叫的部分才上 path，由負責人決定。
 6. 回報建立了什麼、哪些佔位字還沒填。
 
 ## 8. 工作 C：盤點與搬移
@@ -239,17 +267,17 @@ data\module\<元件>\   或   data\system\<分系統>\
 | 步驟 | 規則 |
 |---|---|
 | 清單 | `# × 檔案 × 動作 × 變更摘要`，連同要跟著改路徑的腳本行號一起列；負責人確認後才執行，確認只對該次清單有效 |
-| 基線 | 動手前確認版本控制工作區乾淨，搬完才能逐檔比對與還原 |
+| 基線 | 依 §2.1：有版本控制時確認工作區乾淨；沒有時清單要列出每個檔案的原路徑與新路徑，搬完才能逐檔比對與改回 |
 | 保護檔 | `.slx`、`.mat`、原始資料要逐檔指名才搬；原始資料搬移後內容必須位元組相同 |
 | 不刪除 | 要停用的檔案列出來交給負責人處理，不自行刪除 |
 | 路徑 | 搬完同步改腳本裡的相對路徑；只改清單上的行 |
 | project path | 搬動或改名後同步 MATLAB Project 的檔案清單與 path（官方 skill `managing-simulink-projects`） |
-| 驗證 | 重新開啟 Project；受影響的腳本與模型至少各跑一次或做 update diagram；回報版本控制的差異統計 |
+| 驗證 | 重新開啟 Project；受影響的腳本與模型至少各跑一次或做 update diagram；依 §2.1 回報（差異統計，或變更的檔案與行號） |
 
 已知的坑：
 
 - 開啟 MATLAB Project 時，仍在 project path 上但已不存在的資料夾會被自動重建——先改 path 再搬。
-- 把檔案加進 Project 會自動把它加入版本控制的暫存區；版本控制由負責人操作的專案要事先說明。
+- 專案有版本控制時，把檔案加進 Project 會自動把它加入暫存區；版本控制由負責人操作的專案要事先說明。
 - library link 與 model reference 以**名稱**解析，只要新位置在 path 上就不會斷；寫死相對路徑的
   `load` / `save` 才會斷。
 - `slprj\` 與 `*.slxc` 是快取，不搬；搬完模型後由 MATLAB 重新產生。
@@ -258,7 +286,7 @@ data\module\<元件>\   或   data\system\<分系統>\
 
 `temp\` 是專案根目錄的收件匣：負責人把新收到、尚未分類的檔案先放進來，由 Claude 依本 skill 歸檔。
 對話開始、或負責人提到新檔案時，主動檢查 `temp\`；有檔案就直接啟動下列流程，不等點名。
-專案沒有 `temp\`、或專案 `CLAUDE.md` 對 `temp\` 另有定義時，不啟動。
+專案 `CLAUDE.md` 對 `temp\` 另有定義時，不啟動；既有專案還沒有 `temp\` 時，回報並請負責人決定是否建立，不自行建立。
 
 ### 9.1 步驟
 
@@ -266,7 +294,7 @@ data\module\<元件>\   或   data\system\<分系統>\
 |---|---|---|
 | 1 | 盤點 | 列出 `temp\` 內所有檔案（含子資料夾） |
 | 2 | 判定 | 逐檔套用 §3、§4、§5.1 的問句決定目的地；必要時讀檔頭或內容，不只看檔名 |
-| 3 | 命名 | 依目的地的命名規則決定新檔名（ulog 依 §6.3） |
+| 3 | 命名 | 依目的地的命名規則決定新檔名；ulog 與進 `source\` 的原始交付保留原檔名 |
 | 4 | 歸檔清單 | `# × 原檔名 × 目的地路徑 × 新檔名 × 判定依據` |
 | 5 | 搬移 | 負責人回覆確認才執行；確認只對該次清單有效 |
 | 6 | 回報 | 列出搬移結果，並指出 `temp\` 還剩什麼 |
@@ -275,25 +303,26 @@ data\module\<元件>\   或   data\system\<分系統>\
 
 | 情況 | 處理 |
 |---|---|
-| 無法判定目的地，或缺命名所需資訊（例：ulog 不知道架次、機型版本、屬於 hil1 還是 hil2） | 留在 `temp\`，清單中標「待確認」並寫明缺什麼；不猜 |
+| 無法判定目的地，或缺命名所需資訊（例：ulog 不知道測試日期、屬於 hil1 還是 hil2） | 留在 `temp\`，清單中標「待確認」並寫明缺什麼；不猜 |
 | 不在收件範圍（例：機上地面測試資料） | 留在 `temp\`，回報負責人；不為它開新資料夾 |
 | 與目的地既有檔案同名 | 不覆蓋，列入清單請負責人裁定 |
 
 ### 9.3 限制
 
 - 只搬移與改名，不修改檔案內容，不刪除任何檔案（重複檔、暫存檔由負責人自行刪除）。
-- 進 `source\` 的檔案保留原始檔名與內容（只增不改）；檔名規則只適用於 ulog 與其衍生檔。
+- 進 `source\` 的檔案與 ulog 都保留原始檔名與內容（只增不改）。
 - 需要新開 L3 資料夾（新廠牌、新分系統）時，在清單中單獨列出，連同歸檔一併確認。
 - 搬移的其餘規則（保護檔逐檔指名、位元組相同、project path 同步）照 §8.2。
 
 ## 10. 工作 D：README 雙軌（MD ＋ HTML）
 
-每個專案根目錄有兩份 README，內容同源、用途不同，**同一次寫入一起更新**。
+每個專案根目錄有兩份 README，內容同源、讀者不同，**同一次寫入一起更新**。`README.md` 與 `CLAUDE.md` 是給 Claude Code 讀的；
+人要了解專案看的是 `README.html`，所以圖、方法、交接步驟這些給人看的內容只做在 HTML，不要只寫在 `.md` 裡。
 
 | 檔案 | 定位 | 讀者與場合 | 篇幅 |
 |---|---|---|---|
-| `README.md` | 文字精簡版 | 版本控制網頁、編輯器、協作 AI 開場快速讀取 | 一到兩頁：快速開始、資料夾表、工作流程、核心資料檔、命名、環境 |
-| `README.html` | 專案說明書 | 接手工程師、其他分系統、審查者；可直接用瀏覽器開啟或列印 | 完整：架構圖、資料交換圖、流程圖、方法、速查表、交接步驟、現況盤點 |
+| `README.md` | 給 Claude Code 的文字精簡版 | Claude Code 開場快速讀取專案現況 | 一到兩頁：快速開始、資料夾表、工作流程、核心資料檔、命名、環境 |
+| `README.html` | 給人看的專案說明書 | 專案成員、接手工程師、其他分系統、審查者；可直接用瀏覽器開啟或列印 | 完整：架構圖、資料交換圖、流程圖、方法、速查表、交接步驟、現況盤點 |
 
 ### 10.1 `README.html` 的章節
 
@@ -306,12 +335,12 @@ data\module\<元件>\   或   data\system\<分系統>\
 | 2 | 快速開始 | 五步以內；執行前要知道的副作用 |
 | 3 | 軟體架構圖（分層） | 圖 A：八層＋兩條跨層直柱；相依鏈；各層責任與「不做的事」 |
 | 4 | 資料交換圖 | 圖 B：腳本、`workspace\`、模型、持久化資料；主要資料交換表 |
-| 5 | 工作流程 | 圖 C：外圈設計鏈、內圈迭代；每個 domain 一張「腳本 × 做什麼 × 讀 × 寫」表 |
+| 5 | 工作流程 | 圖 C：外圈設計鏈、內圈迭代（概觀）；流程時序圖（§10.5）：每一步的程式、素材、產出與各層迴圈；每個 domain 一張「腳本 × 做什麼 × 讀 × 寫」表 |
 | 6 | 主模型 | 次系統與變體；設計用模型；求解器與步長 |
 | 7 | 核心方法 | 檔案分工、使用者要給的量、共用設定 |
 | 8 | 資料夾與檔案速查 | 每列帶狀態標籤；`workspace\` 檔案由誰產生 |
 | 9 | 產出與交接 | `output\` 檔案表；交給下游的逐步做法 |
-| 10 | 整合測試階段與資料 | 階段表、ulog 檔名規則、分析工具（`library\ulog\`） |
+| 10 | 整合測試階段與資料 | 階段表、日期資料夾與分析產出的位置、分析工具（`library\ulogpost\`） |
 | 11 | 規範摘要 | 由 `CLAUDE.md` 摘出；註明以 `CLAUDE.md` 為準 |
 | 12 | 現況盤點與待整理事項 | 盤點日期；編號表，每列寫看到的事實 |
 | 13 | 接手者的第一天 | 六步以內；修改前要問自己的三件事 |
@@ -320,9 +349,10 @@ data\module\<元件>\   或   data\system\<分系統>\
 
 | 項目 | 規則 |
 |---|---|
+| 圖表優先 | 最高原則是大量、精美、詳細的圖表：架構、資料交換、流程（含迴圈）、每支程式的素材與產出，能畫成圖或表的就畫；但不是不要文字，每張圖前後要有說明，交代怎麼讀、為什麼這樣設計、要注意什麼 |
 | 事實來源 | 資料夾、檔名、流程、數值都對照專案資料夾的實際內容填寫，不憑記憶、不照舊文件抄；看不到的寫「未查證」 |
 | 現況盤點 | 第 12 節只寫看到的事實（哪個檔案、哪一處不一致），不寫推測；文件之間的出入也列進去 |
-| 單一檔案 | HTML 不引用外部 CSS、JS、字型、圖片；三張圖用範本的 HTML / CSS 方塊畫，不貼圖檔 |
+| 單一檔案 | HTML 不引用外部 CSS、JS、字型、圖片；圖用範本的 HTML / CSS 方塊或內嵌 SVG 畫（畫法依 `pxa-diagram`），不引用外部圖檔 |
 | 版面 | 沿用範本的 `<style>` 不改；顏色走 CSS 變數，淺色與深色都要能讀；寬圖放在 `.scroll` 裡 |
 | 標示 | 檔名、路徑、變數用 `<code>`；提醒用 `.note`、原則用 `.why`、已完成用 `.okb` |
 | 文件資訊 | 頁首寫文件版本與日期；內容有變動就更新 |
@@ -339,6 +369,45 @@ data\module\<元件>\   或   data\system\<分系統>\
 | 做法 | 先改 `README.html`（完整版），再把必須一致的部分同步到 `README.md`；兩檔列在同一張寫入清單 |
 | 發現出入 | 兩份 README 之間、或 README 與 `CLAUDE.md`、實際資料夾之間不一致時，列出來回報；規則以 `CLAUDE.md` 為準，事實以資料夾為準 |
 | `README.md` 開頭 | 加一行指向完整版：`完整說明書見 README.html` |
+
+### 10.4 主題說明頁
+
+`README.html` 講整個專案；單一主題需要完整交代時（設計流程、構想、方法推導），另外做一頁給人看的 HTML。
+
+| 項目 | 規則 |
+|---|---|
+| 位置與檔名 | 專案根目錄；`<project>_<主題>.html`（例 `<project>_design_flow.html`） |
+| 內容 | 開頭一句話說明這頁在講什麼；圖在前、對照表在後；最後一節寫目前結果與已知缺口，每列帶狀態標籤 |
+| 頁首 | 對象、案例、軟體版本、現況日期 |
+| 寫法 | 與 `README.html` 相同（§10.2）：單一檔案、相對路徑、數值取自專案內的檔案並註明來源檔 |
+| 登記 | 在 `README.html` 第 0 節與專案 `CLAUDE.md` 列出有哪些主題頁 |
+
+### 10.5 流程時序圖
+
+設計流程是多層迴圈的疊代，方塊排成的概觀圖（圖 C）看不出「哪支程式讀寫哪個檔、哪一段會重複」。
+所以第 5 節在概觀圖之後，再用時序圖把同一條流程攤開；時序圖是新增，不取代概觀圖。畫法依 PlantUML 的時序圖語法
+（participant、訊息、`loop` / `alt` / `opt`、`== 分隔 ==`、`note`、`ref`）。
+
+| 項目 | 規則 |
+|---|---|
+| 參與者 | 設計者（人工）、每支腳本或函式、Simulink 模型、存放檔案的資料夾（`workspace\*.mat`、`output\`）、下游（測試階段等）；每張圖標出一個主腳本 |
+| 訊息 | 箭頭上寫實際傳遞的東西：哪個 `.mat`、哪些變數、哪些設定量、哪些輸出檔；不寫「資料」「結果」這種泛稱。回傳用虛線，程式自己做的事用自我呼叫 |
+| 迴圈 | 一層迴圈一個 `loop` 外框，條件寫在方括號；人工判斷用 `alt`（符合／不符合）。至少分出：程式內的 for（每個 case、每軸）、設計者反覆調整的圈、測試結果回頭的外圈 |
+| 依據 | 只畫在腳本或文件裡找得到依據的迴圈與箭頭，依據記到「檔案:行號」；推測的不畫成迴圈，在回報中逐條列出，由使用者決定 |
+| 分圖 | 一張圖超過約 1200 px 寬就拆：第一張是總覽（各層迴圈包住哪些步驟），其餘依步驟分段；圖號接在概觀圖之後（圖 C-1、C-2…），段與段之間用 `ref` 接 |
+| 文字 | 圖前寫「怎麼讀這些圖」；圖後附兩張表：步驟對照表（步驟 × 程式 × 素材 × 產出 × 所屬迴圈）與迴圈一覽（迴圈 × 範圍 × 判斷條件 × 回到哪一步） |
+| 內容以腳本為準 | 檔名、變數名、設定值照腳本實際內容寫；與 README 其他章節有出入時回報，確認後一起改，不讓同一份文件前後矛盾 |
+
+做法（不需要 Java、PlantUML 或 Graphviz）：
+
+1. 讀各腳本的檔頭與 `load` / `save` / 呼叫，整理成訊息清單，寫成 JSON（格式見 `scripts/sequence_example.json`）。
+2. 執行 `python scripts/make_sequence_svg.py <spec.json> <輸出資料夾>`，產出 `.puml` 原始碼、每張圖一個 SVG、
+   以及可貼進章節的 `<name>_fragment.html`（`<figure>` ＋ 可摺疊的 `.puml` 原始碼）。輸出資料夾放在專案之外的暫存位置。
+3. 把 SVG 轉成 PNG 實際看過（做法見 `pxa-diagram`）：文字不溢出、不重疊，箭頭不懸空。
+4. 先把草稿給使用者看，同意後才貼進 `README.html`（照 §8.2 的寫入流程）；貼入前確認 SVG 的 class 名稱與頁面既有的 CSS 不衝突。
+
+限制要在回報中講明：SVG 是腳本照 PlantUML 的畫法產生的，不是 PlantUML 的輸出；`.puml` 沒有用 PlantUML 驗證過時要說。
+不把專案內容送到線上的 PlantUML 伺服器。
 
 ## 11. 回報格式
 

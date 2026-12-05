@@ -2,6 +2,7 @@
 
 > 本資料夾為 MATLAB / Simulink 專案的分類範本。
 > 使用時把 `<PROJECT>`（顯示名）與 `<project>`（檔名前綴，小寫）取代成自己的專案代號。
+> 本檔是給 Claude Code 讀的專案現況精簡版；給人看的說明書是 `README.html`。
 
 <一段話說明專案：機型 / 產品、範疇（設計、驗證、參數、資料分析）。>
 
@@ -19,15 +20,20 @@
 |---|---|---|
 | `data\` | 依整合層級編排的資料 | 模組與分系統的原始交付、轉出的 `.mat`、分析圖、該層專屬的腳本與模型；SIL / HIL / 飛測的 ulog |
 | `workspace\` | `.mat` 集中區 | 參數、trim / 線性化 / 設計結果；各腳本統一由此讀寫 |
-| `library\` | 通用次系統 library `.slx`；跨階段共用的 `.m` 工具 | 推進、風場、大氣等獨立建模的模組；`library\ulog\`（ulog 讀取與繪圖工具） |
+| `library\` | 通用次系統 library `.slx`；跨階段共用的 `.m` 工具 | 推進、風場、大氣等獨立建模的模組；`library\ulogpost\`（ulog 讀取與繪圖工具） |
 | `model\` | 主 plant 模型 | 整機組裝模型；不含測試 |
 | `design\` | 設計腳本 | init / trim / linearize / design / sim，依 domain 分子資料夾 |
 | `harness\` | 驗證 | 次系統開迴路驗證、library 模組獨立驗證（`.slx` ＋ 測試 `.m`） |
-| `veristand\` | SIL / HIL 即時目標機模型 | 即時目標機用的包裝模型與 init / sim 腳本 |
+| `veristand\` | （選配）SIL / HIL 即時目標機模型 | 即時目標機用的包裝模型與 init / sim 腳本 |
 | `output\` | 人類可讀產出 | `.xlsx` / `.txt` / 參數檔 / 圖檔；交接其他分系統或作報告素材 |
 | `documents\` | 技術報告草稿 | `.md` |
 | `temp\` | 收件匣 | 新收到、尚未分類的檔案；歸檔後清空 |
-| `README.md`、`README.html`、`CLAUDE.md` | 專案說明（文字精簡版 / 完整說明書）/ Claude 協作指引 | 放專案根目錄 |
+| `research\` | （選配）文獻研究 | 文獻原檔與知識庫 |
+| `third\` | （選配）第三方程式 | 第三方的程式、工具與其安裝檔；不改內容 |
+| `README.md`、`CLAUDE.md` | 給 Claude Code 讀：專案現況精簡版 / 協作指引 | 放專案根目錄 |
+| `README.html` | 給人看：專案說明書 | 放專案根目錄 |
+
+標「選配」的資料夾，專案沒有就把那一列刪掉。
 
 `cache\`、`*\slprj\`、`resources\` 由 MATLAB / Simulink 自動產生，勿手動編輯。
 
@@ -62,7 +68,7 @@ data\ → workspace\*.mat → library\ → model\ → { design\, harness\ }
 | `system` | 多個模組整合成的分系統 | 多模組整合測試，或該分系統的數學模型資料 | `aerodynamics` / `propulsion` / `structure` / `performance` |
 | `simulation` | 多個分系統整合，純軟體 | SIL 的 ulog | `sil` |
 | `ground` | 多個分系統整合，實體硬體在地面 | HIL 的 ulog | `hil1`、`hil2` |
-| `flight` | 整機 | 飛測（ft）的 ulog 與飛後分析 | 無，檔案直接放 `flight\` |
+| `flight` | 整機 | 飛測（ft）的 ulog 與飛後分析 | 測試日期 `<YYYYMMDD>` |
 
 判斷：只涉及一個元件 → `module`；多個元件組成一個分系統，或是該分系統的數學模型 → `system`；
 多個分系統整合：純軟體 → `simulation`，有實體硬體且在地面 → `ground`，實際飛行 → `flight`。
@@ -80,7 +86,7 @@ data\module\<元件>\   或   data\system\<分系統>\
 - 只測單一分系統特性的試驗（例：GVT）屬該分系統，放 `system\structure`。
 
 ### `simulation`、`ground`、`flight`
-只收四個階段的 ulog，資料夾內平放，靠檔名排序：
+只收四個階段的 ulog，各階段依測試日期分 `<YYYYMMDD>\`，ulog 保留原檔名：
 
 | 階段 | 位置 | 定義 |
 |---|---|---|
@@ -90,7 +96,8 @@ data\module\<元件>\   或   data\system\<分系統>\
 | FT | `data\flight\` | 實機飛行測試 |
 
 - 機上地面測試（非 HIL）資料不在收件範圍。
-- 四個階段共用的 ulog 讀取與繪圖工具放 `library\ulog\`，不放 `data\` 根目錄。
+- 四個階段共用的 ulog 讀取與繪圖工具放 `library\ulogpost\`，不放 `data\` 根目錄。
+- 由 ulog 分析出來的圖、表、報告素材放 `output\<階段>\<YYYYMMDD>\<ulog 主檔名>\`；給下游腳本讀的 `.mat` 放 `workspace\`。
 
 ## 產出雙軌
 | 軌 | 位置 | 格式 | 給誰 |
@@ -111,14 +118,12 @@ data\module\<元件>\   或   data\system\<分系統>\
 - 檔名 / 函式：`<project>_<domain>_<purpose>`，snake_case。
 - 結果檔：`workspace\<project>_<DOMAIN>_<Trim/Linearized/Design>Results.mat`。
 - 資料檔以 `YYMMDD` 或 `YYYYMMDD` 標日期。
-- ulog：`<階段>_<機型版本>_NO<架次>_<YYYYMMDD>_<HHMM>`（例 `HIL1_<機型>MK20_NO001_20261122_1430.ulg`）；
-  階段大寫（`SIL` / `HIL1` / `HIL2` / `FT`）、版本兩碼不含小數點、架次三碼補零、時間 24 小時制；
-  衍生檔（`.mat`、`.csv`、圖）沿用同一主檔名。
-- m-file 檔頭 `Modified: YYYY-MM-DD HH:MM:SS (GMT+8)`，只列本次變更；歷程以 git 管理。
+- ulog 保留交付時的原檔名；整合測試的日期資料夾用 `YYYYMMDD`。
+- m-file 檔頭 `Modified: YYYY-MM-DD HH:MM:SS (GMT+8)`，只列本次變更。
 - MATLAB 撰碼風格與檔頭範本：見 `CLAUDE.md`。
 
 ## 開發環境
-- 版本控制：git。
+- 版本控制：<選配；有就寫 git 與分支，沒有就寫「未使用」>。
 - MATLAB + Simulink <版本>。
 - Toolbox：<列出所需 toolbox>。
 

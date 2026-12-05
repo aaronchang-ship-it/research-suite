@@ -1,0 +1,51 @@
+{
+  "name": "design_flow",
+  "diagrams": [
+    {
+      "key": "seq0",
+      "name": "design_flow_overview",
+      "title": "設計流程總覽：各層迴圈包住哪些步驟",
+      "caption": "圖 C-1　設計流程總覽（時序圖）。外圈是測試回饋圈，中圈是設計調整圈，內圈是每軸一次的調整。",
+      "parts": [
+        ["D", "actor", "dec", ["設計者"]],
+        ["T", "participant", "script", ["<domain>_trim"]],
+        ["L", "participant", "script", ["<domain>_linearize"]],
+        ["G", "participant", "core", ["<domain>_design"]],
+        ["M", "participant", "model", ["線性模型", "*_lin_<loop>.slx"]],
+        ["W", "database", "data", ["workspace\\*.mat"]],
+        ["O", "participant", "dlv", ["output\\"]]
+      ],
+      "events": [
+        ["note", "T", "W", "基礎參數檔已在 workspace\\：<project>_Parameters.mat 等"],
+        ["loop", "測試回饋圈（外圈）：測試階段發現問題時，回到 trim 或 design"],
+        ["div", "Step 1–2　配平與線性化"],
+        ["msg", "D", "T", "執行；case table"],
+        ["loop", "每個 case"],
+        ["msg", "T", "T", "findop 配平"],
+        ["end"],
+        ["msg", "T", "W", "<project>_TrimResults.mat：results(ir)"],
+        ["msg", "D", "L", "執行"],
+        ["msg", "W", "L", "TrimResults.mat"],
+        ["msg", "L", "W", "<project>_LinearizedResults.mat"],
+        ["div", "Step 3　控制器設計"],
+        ["loop", "設計調整圈（中圈）：直到摘要表的指標符合"],
+        ["msg", "D", "G", "執行；設計者給的設定量"],
+        ["msg", "W", "G", "LinearizedResults.mat"],
+        ["loop", "每軸（內圈）"],
+        ["msg", "G", "M", "調整增益；linearize"],
+        ["ret", "M", "G", "各迴路開環、閉環"],
+        ["end"],
+        ["ret", "G", "D", "摘要表、Bode、步階"],
+        ["alt", "指標符合"],
+        ["msg", "D", "D", "接受設計，離開迴圈"],
+        ["else", "指標不符合"],
+        ["msg", "D", "G", "調整設定量後重跑"],
+        ["end"],
+        ["end"],
+        ["msg", "G", "W", "<project>_DesignResults.mat"],
+        ["msg", "G", "O", "設計報表 .txt、.xlsx、.png"],
+        ["end"]
+      ]
+    }
+  ]
+}

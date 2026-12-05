@@ -4,11 +4,13 @@ description: PXA 系列的 MATLAB 撰碼風格。凡是撰寫、修改、重構�
 argument-hint: "[選填：要寫或要統一風格的 .m 檔]"
 ---
 
-# pxa-matlab-style：MATLAB 撰碼風格 v0.2
+# pxa-matlab-style：MATLAB 撰碼風格 v0.3
 
 > 📋 版本變更見 `CHANGELOG.md`。
 > 以 MathWorks MATLAB Coding Guidelines 為底，本檔是 PXA 的慣例，衝突時以本檔為準。
-> 專案 `CLAUDE.md` 的授權與寫入流程（寫入清單、確認、版本控制）優先於本檔。
+> 本檔是撰碼風格的正本：專案 `CLAUDE.md` 不重複抄寫這裡的規則，只寫專案特有的內容
+> （檔名前綴與 domain、保護清單、已驗證流程、Copyright 的單位名稱）。
+> 專案 `CLAUDE.md` 的授權與寫入流程（寫入清單、確認、版本控制）與上述專案特有內容優先於本檔。
 > 程式須相容專案指定的 MATLAB 版本；`Name=Value` 語法需要 R2021a 以上。
 
 ## 0. 適用範圍：先分類，再動手
@@ -51,6 +53,7 @@ argument-hint: "[選填：要寫或要統一風格的 .m 檔]"
 %
 % Per MathWorks guidance:
 %   "<sentence quoted from the documentation>"
+%
 %   Ref: <page title> (MathWorks <product>)
 %
 % Sources:
@@ -68,6 +71,12 @@ argument-hint: "[選填：要寫或要統一風格的 .m 檔]"
 % Workflow:
 %   1. <step name>
 %   2. <step name>
+%
+% States (assumed from Simulink model):
+%   (1) Euler [phi, theta, psi]   rad
+%
+% Inputs (normalized virtual controls):
+%   (1) tau_MX   [-1, 1]   roll moment command
 %
 % Model:     <Simulink models used>
 % Author:    <name>
@@ -88,8 +97,9 @@ clear all; close all; clc
 | `Per MathWorks guidance` | 只在本次對話實際讀過該文件頁時才引用原句並附頁名；否則整段省略，不憑記憶引用 |
 | `Sources` / `Assumptions` / `Inputs` / `Outputs` | 依腳本性質選用：參數 preset 寫 Sources，回放與分析寫 Inputs / Outputs，獨立模擬寫 Assumptions |
 | `Workflow` | 必要。編號與本文的 `%% Step N:` 一一對應 |
-| `Modified` | 時間到秒並標時區；只列本次變更，舊條目刪除（歷史在版本控制裡） |
-| `Copyright` | 最後一列；年份與單位名稱照專案既有檔案 |
+| `States` / 模型的 `Inputs`、`Outputs` / case 清單 | 只在腳本與 Simulink 模型的狀態、輸入輸出或 case table 直接相關時列（trim、線性化、控制設計），放在 `Workflow` 之後。標題後面用括號寫明指的是什麼（`Inputs (normalized virtual controls):`），才不會和「讀的檔」那個 `Inputs` 混淆 |
+| `Modified` | 時間到秒並標時區；只列本次變更，舊條目刪除 |
+| `Copyright` | 最後一列，與變更清單之間空一行 `%`；年份 = `Modified` 的年份，單位名稱照專案 `CLAUDE.md` 或既有檔案 |
 
 ### 2.2 函式檔
 
@@ -133,6 +143,7 @@ end
 - H1 行的函式名用大寫；`arguments` 區塊緊接檔頭，選用參數一律走 `options.Name`。
 - `arguments` 驗不了的條件（例如各輸入長度要相等）在區塊後用 `error` 檢查。
 - 函式會改動外部狀態（已載入的模型、檔案）時，必須寫在 `Note`。
+- 檔名 = 頂層函式名；所有函式（含 local function）以 `end` 收尾。
 
 ### 2.3 Local function
 
@@ -187,7 +198,7 @@ init.cg   = [-0.52829 0.0 -0.02888];
 
 依欄位數量選寫法，兩種都要對齊。欄位定義（名稱、單位、意義）統一寫在表格上方的註解區塊。
 
-**欄位少（一行寫得下且 ≤ 75 字元）**：一行一個 case，欄位之間用 `;` 隔開並縱向對齊。這是「一行一敘述」的唯一例外。
+**欄位少（一行寫得下且 ≤ 75 字元）**：一行一個 case，欄位之間用 `;` 隔開並縱向對齊。「一行一敘述」只有兩個例外：這種 case table，以及檔頭的清除指令（§1）。
 
 ```matlab
 cases(1).mode = "hover";   cases(1).VXN = 0;   cases(1).VZN =  0;
@@ -292,18 +303,19 @@ end
 
 ## 8. 字串與 Name-Value
 
-- 字串一律用 `"`，**既有檔案也要統一改**；組字串用 `+`，數值會自動轉字串。
+- 新程式的字串一律用 `"`；組字串用 `+`，數值會自動轉字串。
+- 修改既有檔案時沿用該檔原有的引號，不順手改：引號一改就是整個檔案的差異，會蓋掉真正的變更。只有使用者點名要統一該檔的引號時才改（§14）。
 - Name-Value 一律用 `Name=Value`，包含 `struct(Ns=14, Np=4)`。
 - 例外：API 規定要 char 時（mask 的 Initialization / callback 字串內容、`set_param` 讀回的 cell 陣列、少數舊函式）保留 `'...'` 或 `char(...)`，並在上一行註解說明。
 - 多行文字（寫入檔案的報告、mask 程式碼）用 string 陣列一列一行，最後 `strjoin(lines, newline)` 或 `writelines`。
 
 ## 9. 單位、常數、座標轉換：能用 Toolbox 函數就一律用
 
-不寫 `57.3`、`9.81`、`0.5144` 這類魔術數字；有 Aerospace Toolbox 時一律優先使用它的函數。
+不寫 `57.3`、`9.81`、`0.5144` 這類魔術數字；有 Aerospace Toolbox 時優先使用它的函數。
 
 | 需求 | 使用 |
 |---|---|
-| 角度 | `convang(x, "rad", "deg")` |
+| 角度 | `rad2deg(x)`、`deg2rad(x)`（MATLAB 內建，不需要 toolbox；不用 `convang`） |
 | 角速度 / rpm | `convangvel(x, "rad/s", "deg/s")`、`convangvel(x, "rpm", "rad/s")` |
 | 加速度（g） | `convacc(x, "G's", "m/s^2")` |
 | 速度 | `convvel(x, "kts", "m/s")` |
@@ -345,8 +357,11 @@ disp(summary)
 |---|---|
 | 樣式預設 | `%% Initialization` 用 `set(groot, Default...)` 設定一次，不在每個軸重複 `set(gca, ...)` |
 | figure | `figure(Color="w", Units="centimeters", Position=figPosition)`，全腳本共用 `figPosition` |
-| 子圖 | `tiledlayout(..., TileSpacing="compact", Padding="compact")` + `nexttile`，不用 `subplot` |
+| 子圖 | `tiledlayout(..., TileSpacing="compact", Padding="compact")` + `nexttile`，不用 `subplot`；一張圖不超過 3 列 |
 | 軸標籤 | 含單位：`Time (s)`、`Pitch rate (deg/s)` |
+| 頻譜類 | `YScale="log"`；`XLim` 依頻帶、`YLim` 依資料量級，定義成具名變數 |
+| dB 類（FRF 等） | `YLim` 固定：資料最低與最高值往外延伸 `yMargin`（dB），再以 `yStep`（dB）往外取整；要互相比較的圖共用同一組 `YLim` |
+| colormap | 一律 `turbo`（頻譜圖、曲面、著色散佈圖）；不用 `parula`、`jet` |
 | 線型與顏色 | 顏色取 `lines(n)`；量測或 log 用黑色，模型用色線；同一對象的設計值實線、參考值虛線、同色 |
 | legend | `Location="best"`；多通道、多 case 比較疊在同一張圖 |
 | 匯出 | `exportgraphics(fig, file, Resolution=figResolution)`，解析度為具名常數 |
@@ -385,7 +400,8 @@ figPosition = [13.00 3.28 28.00 21.00];
 | 對象 | 規則 |
 |---|---|
 | 檔名 / 函式檔 | `<project>_<domain>_<purpose>`，snake_case |
-| 區域變數 | lowerCamelCase；物理符號可以用短名（`J`、`Q`、`Kt`、`VXN`、`tauT0`） |
+| 區域變數 | lowerCamelCase；物理符號可以用短名（`J`、`Q`、`Kt`、`VXN`、`tauT0`）；避免負向名（用 `isValid`，不用 `isNotValid`） |
+| 類別 | UpperCamelCase |
 | Iterator | `index<Meaning>`（§6.1） |
 | 數量 | `n<Things>` |
 | 邏輯變數 | `is` / `has` / `was` 開頭，例如 `isValid`、`hasTemp`、`wasLoaded` |
@@ -399,12 +415,12 @@ figPosition = [13.00 3.28 28.00 21.00];
 
 1. 依 §0 分類；第 4 類直接跳過
 2. 依專案 `CLAUDE.md` 列寫入清單，等使用者確認
-3. 只改風格：檔頭、排版、引號、Name=Value、對齊、iterator 改名、註解位置、banner、單位換算函數化、`subplot` 改 `tiledlayout`、逐軸 `set(gca, ...)` 改 `groot` 預設
+3. 只改風格：檔頭、排版、Name=Value、對齊、iterator 改名、註解位置、banner、單位換算函數化、`subplot` 改 `tiledlayout`、逐軸 `set(gca, ...)` 改 `groot` 預設。引號不在預設範圍內，使用者點名才改（§8）
 4. **不改邏輯**；遇到疑似 bug，只回報、不修
 5. iterator 改名要確認整個作用域沒有撞名；被呼叫的腳本若以變數名讀取 workspace（例如 tuner 腳本讀 `sys`），那些名稱不能改
-6. 魔術數字改成函數時，要確認數值等價（例如 `57.3` 和 `convang` 的差異約 0.004%，`rpm*pi/30` 與 `convangvel` 可能差在最後一位），必須告訴使用者結果會有微小差異
+6. 魔術數字改成函數時，要確認數值等價（例如 `57.3` 和 `rad2deg` 的差異約 0.004%，`rpm*pi/30` 與 `convangvel` 可能差在最後一位），必須告訴使用者結果會有微小差異
 7. 寫完執行 Code Analyzer（`check_matlab_code`），警告不得比原本多
-8. 回報版本控制的差異統計
+8. 回報變更：專案有版本控制時給差異統計，沒有時列出變更的檔案與行號
 
 ## 待決事項
 
